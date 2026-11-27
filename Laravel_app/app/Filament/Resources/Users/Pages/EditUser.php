@@ -5,6 +5,7 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;
+use App\Models\Employee;
 use App\Models\User;
 use App\Support\UserEmailVerification;
 use App\Support\UserRoleAssignments;
@@ -106,6 +107,18 @@ class EditUser extends EditRecord
                 : null;
             unset($data['role_id']);
 
+            $employeeData = $this->data['employee'] ?? $data['employee'] ?? null;
+            unset($data['employee']);
+
+            if ($employeeData !== null) {
+                if ($record->employee) {
+                    $record->employee->update($employeeData);
+                } else {
+                    $employee = Employee::create($employeeData);
+                    $data['employee_id'] = $employee->id;
+                }
+            }
+
             $record->fill($data);
             $emailChanged = $record->isDirty('email');
             if ($emailChanged) {
@@ -151,10 +164,20 @@ class EditUser extends EditRecord
     /** Define las acciones de eliminación, restauración y envío de enlaces. */
     protected function getHeaderActions(): array
     {
+        $forceDeleteEmployeeId = null;
+
         return [
             ViewAction::make(),
             DeleteAction::make(),
-            ForceDeleteAction::make(),
+            ForceDeleteAction::make()
+                ->before(function (User $record) use (&$forceDeleteEmployeeId): void {
+                    $forceDeleteEmployeeId = $record->employee?->id;
+                })
+                ->after(function () use (&$forceDeleteEmployeeId): void {
+                    if ($forceDeleteEmployeeId) {
+                        Employee::withTrashed()->find($forceDeleteEmployeeId)?->forceDelete();
+                    }
+                }),
             RestoreAction::make(),
             Action::make('sendVerificationEmail')
                 ->label('Reenviar correo de verificación')

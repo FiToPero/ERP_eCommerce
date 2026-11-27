@@ -13,7 +13,6 @@ class Employee extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'user_id',
         'first_name',
         'last_name',
         'type_identity',

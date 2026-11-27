@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;
+use App\Models\Employee;
+use App\Models\User;
 use App\Support\UserEmailVerification;
 use App\Support\UserRoleAssignments;
 use Filament\Facades\Filament;
@@ -24,7 +26,17 @@ class CreateUser extends CreateRecord
             $role = app(UserRoleAssignments::class)->resolve(Filament::auth()->user(), $data['role_id'] ?? null);
             unset($data['role_id']);
 
-            $user = parent::handleRecordCreation($data);
+            $employeeData = $this->data['employee'] ?? $data['employee'] ?? null;
+            unset($data['employee']);
+
+            if ($employeeData !== null) {
+                $employee = Employee::create($employeeData);
+                $data['employee_id'] = $employee->id;
+            }
+
+            $user = new User;
+            $user->forceFill($data);
+            $user->save();
             $user->syncRoles($role);
 
             return $user;

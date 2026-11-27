@@ -22,6 +22,7 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
      * @var list<string>
      */
     protected $fillable = [
+        'employee_id',
         'user_name',
         'type',
         'email',
