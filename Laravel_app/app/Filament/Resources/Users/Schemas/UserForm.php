@@ -10,8 +10,10 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Forms\Components\Toggle;
 
 class UserForm
 {
@@ -133,9 +135,15 @@ class UserForm
                     ->visibleOn('create')
                     ->required()
                     ->dehydrated(false),
-                DateTimePicker::make('email_verified_at')
-                    ->disabled()
-                    ->dehydrated(false),
+                Grid::make(2)
+                    ->components([
+                        DateTimePicker::make('email_verified_at')
+                            ->disabled()
+                            ->dehydrated(false),
+                        Toggle::make('is_active')
+                            ->label('Users is Active')
+                            ->inline(false),
+                    ]),
         ];
     }
 }

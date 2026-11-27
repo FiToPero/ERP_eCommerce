@@ -23,10 +23,6 @@ class EmployeesTable
                     ->label('User Name')
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('user.id')
-                    ->label('User ID')
-                    ->searchable()
-                    ->sortable(),
                 TextColumn::make('first_name')
                     ->searchable(),
                 TextColumn::make('last_name')
@@ -38,6 +34,7 @@ class EmployeesTable
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('CUIL')
+                    ->label('CUIL')
                     ->searchable(),
                 TextColumn::make('phone')
                     ->searchable(),

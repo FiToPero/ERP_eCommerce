@@ -73,6 +73,9 @@ class EmployeeInfolist
                         TextEntry::make('user.updated_at')
                             ->dateTime()
                             ->placeholder('-'),
+                        TextEntry::make('user.deleted_at')
+                            ->dateTime()
+                            ->placeholder('-'),
                     ]),
             ]);
     }
