@@ -34,6 +34,11 @@ jobs:
           cp .env.testing .env
           cp Laravel_app/.env.testing Laravel_app/.env
 
+      - name: Prepare development certificate
+        run: |
+          sh docker/nginx/prepare-dev-ssl.sh
+          mkdir -p docker/nginx/certbot/.well-known/acme-challenge
+
       - name: Build containers
         run: docker compose -f ${{ env.COMPOSE_FILE }} --profile dev up -d
 
@@ -43,6 +48,22 @@ jobs:
           timeout 60 bash -c 'until docker compose -f ${{ env.COMPOSE_FILE }} exec -T db pg_isready -U postgres; do sleep 2; done'
           echo "Waiting for PHP-FPM..."
           sleep 10
+
+      - name: Verify ACME and HTTP redirects
+        run: |
+          challenge=docker/nginx/certbot/.well-known/acme-challenge/ci-check
+          trap 'rm -f "$challenge"' EXIT
+          printf 'acme-check\n' > "$challenge"
+          for domain in "$DEV_ADMIN_DOMAIN" "$DEV_ECOMMERCE_DOMAIN" "$DEV_VENTAS_DOMAIN"; do
+            response=$(curl --fail --silent --show-error -H "Host: $domain" \
+              http://127.0.0.1/.well-known/acme-challenge/ci-check)
+            test "$response" = "acme-check"
+            headers=$(curl --fail --silent --show-error -I -H "Host: $domain" \
+              http://127.0.0.1/ | tr -d '\r')
+            printf '%s\n' "$headers" | grep -q '^HTTP/1\.[01] 301 '
+            location=$(printf '%s\n' "$headers" | grep -i '^Location:')
+            test "$location" = "Location: https://$domain/"
+          done
 
       - name: Fix git safe directory warning
         run: docker compose -f ${{ env.COMPOSE_FILE }} exec -T php git config --global --add safe.directory /var/www/html
@@ -105,9 +126,12 @@ jobs:
             # Pull latest code
             git fetch origin
             git reset --hard origin/develop
+
+            # El certificado local es solo un respaldo para entornos sin DEV_SSL_DIR.
+            sh docker/nginx/prepare-dev-ssl.sh
             
             # Stop services
-            docker compose -f ${{ env.COMPOSE_FILE }} --profile devdown
+            docker compose -f ${{ env.COMPOSE_FILE }} --profile dev down
             
             # Start services
             docker compose -f ${{ env.COMPOSE_FILE }} --profile dev up -d

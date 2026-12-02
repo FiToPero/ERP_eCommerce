@@ -2,6 +2,129 @@
 
 Sistema ERP basado en Laravel + Filament con frontend Vue.js, completamente dockerizado.
 
+## HTTPS en desarrollo y demo pública
+
+Los archivos de certificados y los desafíos ACME no se versionan. Para iniciar
+una copia nueva de desarrollo, ejecuta `sh docker/nginx/prepare-dev-ssl.sh`
+antes de `docker compose -f docker-compose.dev.yml --profile dev up -d`.
+`make dev`, `make dev-build` y el pipeline ejecutan este paso automáticamente.
+El script no reemplaza archivos existentes y falla si falta uno de los dos.
+Genera un certificado **autofirmado** para pruebas, que los navegadores no
+confían por defecto; no sirve para una demo pública.
+
+### Let's Encrypt en el VPS de desarrollo
+
+Certbot utiliza HTTP-01: escribe desafíos temporales en
+`docker/nginx/certbot/.well-known/acme-challenge` y Nginx los sirve por HTTP.
+El resto del tráfico HTTP se redirige a HTTPS. Los tres dominios deben apuntar
+al VPS y el puerto 80 debe estar accesible desde Internet, también por IPv6 si
+hay registros AAAA. El puerto 443 debe estar abierto para los visitantes.
+No se necesita detener Nginx para emitir o renovar el certificado.
+
+**Antes del primer despliegue:** el pipeline hace `git reset --hard` y puede
+eliminar los antiguos archivos SSL versionados. En el VPS prepara una carpeta
+externa al repositorio, inicialmente con el certificado autofirmado existente:
+
+```bash
+cd /opt/ERP_eCommerce
+sudo install -d -m 700 /opt/erp-dev-ssl
+sudo install -m 644 docker/nginx/ssl/dev/certificate.crt /opt/erp-dev-ssl/certificate.crt
+sudo install -m 600 docker/nginx/ssl/dev/private.key /opt/erp-dev-ssl/private.key
+```
+
+Añade `DEV_SSL_DIR=/opt/erp-dev-ssl` al `.env` de Compose del VPS, sin borrar
+otras variables. Compose montará la carpeta en `/etc/nginx/ssl` en modo de
+solo lectura. Ajusta las rutas de esta guía si el proyecto está en otro lugar.
+La carpeta externa y la clave privada no deben añadirse a Git.
+
+Despliega los cambios mediante el pipeline. **Atención:** actualmente el
+pipeline ejecuta `migrate:refresh --seed` y elimina los datos de la base de
+desarrollo en cada despliegue. Respalda los datos antes de hacer push. Confirma
+que el pipeline terminó y que `docker compose -f docker-compose.dev.yml exec -T
+nginx nginx -t` es correcto.
+
+En el VPS crea un archivo público de prueba:
+
+```bash
+cd /opt/ERP_eCommerce
+mkdir -p docker/nginx/certbot/.well-known/acme-challenge
+echo prueba-acme > docker/nginx/certbot/.well-known/acme-challenge/prueba.txt
+```
+
+Desde otra red consulta la misma ruta bajo cada dominio:
+
+```bash
+curl -i http://cap-erp-admin-dev.com/.well-known/acme-challenge/prueba.txt
+curl -i http://cap-erp-ecommerce-dev.com/.well-known/acme-challenge/prueba.txt
+curl -i http://cap-erp-ventas-dev.com/.well-known/acme-challenge/prueba.txt
+```
+
+Cada respuesta debe ser `200 OK` con contenido `prueba-acme`, no `301`.
+Corrige DNS, firewall o configuración antes de continuar si alguna falla.
+Luego elimina solo el archivo de prueba:
+
+```bash
+rm docker/nginx/certbot/.well-known/acme-challenge/prueba.txt
+```
+
+En Debian/Ubuntu, instala Certbot, revisa si ya existe un certificado llamado
+`erp-dev` y solicita uno nuevo para los tres dominios:
+
+```bash
+sudo apt update
+sudo apt install certbot
+sudo certbot certificates
+sudo certbot certonly --webroot \
+  -w /opt/ERP_eCommerce/docker/nginx/certbot \
+  --cert-name erp-dev \
+  -d cap-erp-admin-dev.com \
+  -d cap-erp-ecommerce-dev.com \
+  -d cap-erp-ventas-dev.com
+```
+
+Una vez emitido, instala la cadena completa y la clave privada en el directorio
+externo y recarga Nginx solo después de comprobar su configuración:
+
+```bash
+sudo install -m 644 /etc/letsencrypt/live/erp-dev/fullchain.pem /opt/erp-dev-ssl/certificate.crt
+sudo install -m 600 /etc/letsencrypt/live/erp-dev/privkey.pem /opt/erp-dev-ssl/private.key
+cd /opt/ERP_eCommerce
+docker compose -f docker-compose.dev.yml exec -T nginx nginx -t
+docker compose -f docker-compose.dev.yml exec -T nginx nginx -s reload
+```
+
+Verifica cada sitio con `curl -I https://DOMINIO` sin `-k` y desde un
+navegador. `fullchain.pem` incluye la cadena necesaria; `privkey.pem` es secreta.
+
+Para instalar automáticamente cada renovación, crea en el VPS el siguiente
+hook de Certbot. Ejecuta como root y debe apuntar al proyecto y al directorio
+externo correctos:
+
+```bash
+sudo tee /etc/letsencrypt/renewal-hooks/deploy/erp-dev-nginx.sh > /dev/null <<'EOF'
+#!/bin/sh
+set -eu
+if [ "${RENEWED_LINEAGE:-}" != "/etc/letsencrypt/live/erp-dev" ]; then
+    exit 0
+fi
+install -m 644 "$RENEWED_LINEAGE/fullchain.pem" /opt/erp-dev-ssl/certificate.crt
+install -m 600 "$RENEWED_LINEAGE/privkey.pem" /opt/erp-dev-ssl/private.key
+cd /opt/ERP_eCommerce
+docker compose -f docker-compose.dev.yml exec -T nginx nginx -t
+docker compose -f docker-compose.dev.yml exec -T nginx nginx -s reload
+EOF
+sudo chmod 755 /etc/letsencrypt/renewal-hooks/deploy/erp-dev-nginx.sh
+sudo certbot renew --cert-name erp-dev --dry-run --run-deploy-hooks
+systemctl list-timers --all | grep certbot
+```
+
+Comprueba en la salida que tanto la validación como el hook se ejecutaron
+correctamente. La prueba no sustituye el certificado real por uno de pruebas.
+Si no existe un timer ni otra tarea programada de Certbot, configura una antes
+del vencimiento. `sudo certbot certificates` muestra los certificados y sus
+fechas; `sudo certbot renew` comprueba si corresponde renovarlos. No fuerces
+renovaciones frecuentes porque Let's Encrypt tiene límites de emisión.
+
 ## Roles de usuarios del panel
 
 Cada usuario creado desde el panel tiene un rol. Las asignaciones permitidas son:

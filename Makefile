@@ -14,6 +14,7 @@ help: ## Mostrar esta ayuda
 ##@ Desarrollo
 
 dev: ## Iniciar ambiente de desarrollo
+	sh docker/nginx/prepare-dev-ssl.sh
 	$(COMPOSE_DEV) --profile dev up -d
 	@echo "✅ Ambiente de desarrollo iniciado"
 	@echo "Laravel: http://localhost:8090"
@@ -22,6 +23,7 @@ dev: ## Iniciar ambiente de desarrollo
 	@echo "configurar archivo /etc/hosts:  127.0.0.1 cap-erp-admin-dev.com / cap-erp-ecommerce-dev.com" 
 
 dev-build: ## Construir e iniciar desarrollo
+	sh docker/nginx/prepare-dev-ssl.sh
 	$(COMPOSE_DEV) --profile dev build --no-cache
 	$(COMPOSE_DEV) --profile dev up -d
 

@@ -17,3 +17,7 @@ Thumbs.db
 *~
 
 ERP_storage/public/products/*
+
+# Certificados y desafíos ACME locales; nunca versionar claves privadas.
+/docker/nginx/ssl/
+/docker/nginx/certbot/
