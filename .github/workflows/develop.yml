@@ -39,6 +39,9 @@ jobs:
           sh docker/nginx/prepare-dev-ssl.sh
           mkdir -p docker/nginx/certbot/.well-known/acme-challenge
 
+      - name: Prepare Vue directory permissions
+        run: sudo chown -R 1000:1000 Vue_ecommerce_app Vue_ventas_app
+
       - name: Build containers
         run: docker compose -f ${{ env.COMPOSE_FILE }} --profile dev up -d
 
@@ -55,7 +58,7 @@ jobs:
           trap 'rm -f "$challenge"' EXIT
           printf 'acme-check\n' > "$challenge"
           for domain in "$DEV_ADMIN_DOMAIN" "$DEV_ECOMMERCE_DOMAIN" "$DEV_VENTAS_DOMAIN"; do
-            response=$(curl --fail --silent --show-error -H "Host: $domain" \
+            response=$(curl --fail --silent --show-error --retry 5 --retry-connrefused --retry-delay 1 -H "Host: $domain" \
               http://127.0.0.1/.well-known/acme-challenge/ci-check)
             test "$response" = "acme-check"
             headers=$(curl --fail --silent --show-error -I -H "Host: $domain" \
@@ -95,6 +98,12 @@ jobs:
       - name: Run code quality checks
         run: |
           docker compose -f ${{ env.COMPOSE_FILE }} exec -T -w /var/www/html/Laravel_app php ./vendor/bin/phpstan analyse --memory-limit=2G || true
+
+      - name: Show container diagnostics on failure
+        if: failure()
+        run: |
+          docker compose -f ${{ env.COMPOSE_FILE }} ps -a
+          docker compose -f ${{ env.COMPOSE_FILE }} logs --tail=100 nginx vue_ecommerce vue_ventas
 
       - name: Shutdown containers
         if: always()
