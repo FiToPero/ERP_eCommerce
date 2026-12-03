@@ -27,15 +27,15 @@ class ProductForm
         return $schema
             ->columns(2)
             ->components([
-                Select::make('category_id')
-                    ->label('Categoría')
+                Select::make('category_id')->translateLabel()
+                    ->label(__('Category'))
                     ->relationship('category', 'name')
                     ->searchable()
                     ->preload()
                     ->required(),
 
-                TextInput::make('name')
-                    ->label('Nombre')
+                TextInput::make('name')->translateLabel()
+                    ->label(__('Name'))
                     ->required()
                     ->maxLength(255)
                     ->live(onBlur: true)
@@ -43,74 +43,74 @@ class ProductForm
                         $operation === 'create' ? $set('slug', Str::slug($state)) : null
                     ),
 
-                Hidden::make('image_directory')
+                Hidden::make('image_directory')->translateLabel()
                     ->dehydrated(fn (string $operation): bool => $operation === 'create'),
 
-                TextInput::make('slug')
+                TextInput::make('slug')->translateLabel()
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
 
-                TextInput::make('sku')
-                    ->label('SKU')
+                TextInput::make('sku')->translateLabel()
+                    ->label(__('SKU'))
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
 
-                TextInput::make('short_description')
-                    ->label('Descripción corta')
+                TextInput::make('short_description')->translateLabel()
+                    ->label(__('Short description'))
                     ->required()
                     ->maxLength(255)
                     ->columnSpanFull(),
 
-                Textarea::make('description')
-                    ->label('Descripción')
+                Textarea::make('description')->translateLabel()
+                    ->label(__('Description'))
                     ->rows(4)
                     ->columnSpanFull(),
 
-                TextInput::make('brand')
-                    ->label('Marca')
+                TextInput::make('brand')->translateLabel()
+                    ->label(__('Brand'))
                     ->maxLength(255),
 
-                TextInput::make('barcode')
-                    ->label('Código de barras (GTIN/EAN/UPC)')
+                TextInput::make('barcode')->translateLabel()
+                    ->label(__('Barcode (GTIN/EAN/UPC)'))
                     ->maxLength(255),
 
-                TextInput::make('mpn')
-                    ->label('MPN (código fabricante)')
+                TextInput::make('mpn')->translateLabel()
+                    ->label(__('MPN (manufacturer part number)'))
                     ->maxLength(255),
 
-                Select::make('condition')
-                    ->label('Condición')
+                Select::make('condition')->translateLabel()
+                    ->label(__('Condition'))
                     ->options([
-                        'new'          => 'Nuevo',
-                        'refurbished'  => 'Reacondicionado',
-                        'used'         => 'Usado',
+                        'new'          => __('New'),
+                        'refurbished'  => __('Refurbished'),
+                        'used'         => __('Used'),
                     ])
                     ->default('new')
                     ->required(),
 
-                Toggle::make('identifier_exists')
-                    ->label('¿Tiene identificadores válidos? (brand/GTIN/MPN)')
+                Toggle::make('identifier_exists')->translateLabel()
+                    ->label(__('With valid identifiers? (brand/GTIN/MPN)'))
                     ->default(true)
                     ->columnSpanFull(),
 
-                DateTimePicker::make('availability_date')
-                    ->label('Fecha de disponibilidad')
-                    ->helperText('Requerido si el producto es pre-order.'),
+                DateTimePicker::make('availability_date')->translateLabel()
+                    ->label(__('Availability date'))
+                    ->helperText(__('When the product is pre-order, this field is required.')),
 
-                Repeater::make('images')
-                    ->label('Imágenes del producto')
-                    ->helperText('La primera imagen es la principal. Arrastra para cambiar el orden.')
+                Repeater::make('images')->translateLabel()
+                    ->label(__('Product images'))
+                    ->helperText(__('Main image is the first one. Drag to change the order.'))
                     ->relationship()
                     ->orderColumn('position')
                     ->defaultItems(0)
                     ->maxItems(10)
-                    ->addActionLabel('Agregar imagen')
+                    ->addActionLabel(__('Add image'))
                     ->schema([
-                        self::filenameDescription('images', 'imagen'),
+                        self::filenameDescription('images', 'image'),
                         ProductImageUpload::make('path')
-                            ->label('Imagen')
+                            ->label(__('Image'))
                             ->disk(ProductImage::disk())
                             ->directory(fn (Get $get): string => 'products/'.$get('../../image_directory'))
                             ->productName(fn (Get $get): string => (string) $get('../../name'))
@@ -121,31 +121,31 @@ class ProductForm
                             ->maxFiles(1)
                             ->maxSize(5120)
                             ->required(),
-                        TextInput::make('alt_text')
-                            ->label('Texto alternativo')
+                        TextInput::make('alt_text')->translateLabel()
+                            ->label(__('Text alternative'))
                             ->maxLength(255),
-                        TextInput::make('title')
-                            ->label('Título de la imagen')
+                        TextInput::make('title')->translateLabel()
+                            ->label(__('Image title'))
                             ->maxLength(255),
-                        Textarea::make('description')
-                            ->label('Descripción de la imagen')
+                        Textarea::make('description')->translateLabel()
+                            ->label(__('Description for the image'))
                             ->rows(3),
                     ])
                     ->columnSpanFull(),
 
-                Repeater::make('videos')
-                    ->label('Videos del producto')
-                    ->helperText('El primer video es el principal. Arrastra para cambiar el orden.')
+                Repeater::make('videos')->translateLabel()
+                    ->label(__('Product videos'))
+                    ->helperText(__('Main video is the first one. Drag to change the order.'))
                     ->relationship()
                     ->orderColumn('position')
                     ->defaultItems(0)
                     ->maxItems(10)
-                    ->addActionLabel('Agregar video')
+                    ->addActionLabel(__('Add video'))
                     ->schema([
                         self::filenameDescription('videos', 'video'),
                         ProductVideoUpload::make('path')
-                            ->label('Video')
-                            ->helperText('MP4, MOV, WebM, MKV o AVI; máximo 100 MB. Se guarda el archivo original sin convertirlo.')
+                            ->label(__('Video'))
+                            ->helperText(__('The uploaded video is stored in its original format without conversion (MP4, MOV, WebM, MKV or AVI; 100 MB maximum).'))
                             ->disk(ProductVideo::disk())
                             ->directory(fn (Get $get): string => 'products/'.$get('../../image_directory'))
                             ->productName(fn (Get $get): string => (string) $get('../../name'))
@@ -155,235 +155,235 @@ class ProductForm
                             ->maxFiles(1)
                             ->maxSize(102400)
                             ->required(),
-                        TextInput::make('title')
-                            ->label('Título del video')
+                        TextInput::make('title')->translateLabel()
+                            ->label(__('Video title'))
                             ->maxLength(255),
-                        Textarea::make('description')
-                            ->label('Descripción del video')
+                        Textarea::make('description')->translateLabel()
+                            ->label(__('Description for the video'))
                             ->rows(3),
                     ])
                     ->columnSpanFull(),
 
-                Section::make('Product Web Ecommerce')
+                Section::make(__('Product for ecommerce website'))
                     ->relationship('productWebEcommerce')
-                    ->description('Configuracion y datos sincronizados del producto para la web.')
+                    ->description(__('Product data synchronized for the website.'))
                     ->columns(2)
                     ->collapsible()
                     ->collapsed()
                     ->columnSpanFull()
                     ->components([
-                        Toggle::make('is_active')
-                            ->label('Habilitado para Web Ecommerce')
+                        Toggle::make('is_active')->translateLabel()
+                            ->label(__('Enabled for ecommerce website'))
                             ->default(false)
                             ->columnSpanFull(),
 
-                        Select::make('status')
-                            ->label('Estado')
+                        Select::make('status')->translateLabel()
+                            ->label(__('Status'))
                             ->options([
-                                'draft' => 'Draft',
-                                'pending' => 'Pending',
-                                'active' => 'Active',
-                                'disapproved' => 'Disapproved',
+                                'draft' => __('Draft'),
+                                'pending' => __('Pending'),
+                                'active' => __('Active'),
+                                'disapproved' => __('Disapproved'),
                             ])
                             ->default('draft')
                             ->required(),
 
-                        TextInput::make('link')
-                            ->label('Product link')
+                        TextInput::make('link')->translateLabel()
+                            ->label(__('Product link'))
                             ->url()
                             ->maxLength(2000)
                             ->columnSpanFull(),
 
-                        TextInput::make('seo_title')
-                            ->label('Título SEO')
+                        TextInput::make('seo_title')->translateLabel()
+                            ->label(__('SEO title'))
                             ->maxLength(255)
                             ->columnSpanFull(),
 
-                        Textarea::make('seo_description')
-                            ->label('Meta descripción')
+                        Textarea::make('seo_description')->translateLabel()
+                            ->label(__('Meta description'))
                             ->rows(3)
                             ->columnSpanFull(),
 
-                        TextInput::make('product_type')
-                            ->label('Product type')
+                        TextInput::make('product_type')->translateLabel()
+                            ->label(__('Product type'))
                             ->maxLength(750),
 
-                        TextInput::make('sale_price')
-                            ->label('Precio oferta')
+                        TextInput::make('sale_price')->translateLabel()
+                            ->label(__('Offer price'))
                             ->numeric()
                             ->prefix('$'),
 
-                        TextInput::make('item_group_id')
-                            ->label('Item group ID')
+                        TextInput::make('item_group_id')->translateLabel()
+                            ->label(__('Item group ID'))
                             ->maxLength(255),
 
-                        DateTimePicker::make('sale_price_start')
-                            ->label('Inicio oferta'),
+                        DateTimePicker::make('sale_price_start')->translateLabel()
+                            ->label(__('Sale start')),
 
-                        DateTimePicker::make('sale_price_end')
-                            ->label('Fin oferta'),
+                        DateTimePicker::make('sale_price_end')->translateLabel()
+                            ->label(__('Sale end')),
                     ]),
                 
-                Section::make('Product Web Venta')
+                Section::make(__('Product for sales website'))
                     ->relationship('productWebVenta')
-                    ->description('Configuracion y datos sincronizados del producto para la web.')
+                    ->description(__('Product data synchronized for the website.'))
                     ->columns(2)
                     ->collapsible()
                     ->collapsed()
                     ->columnSpanFull()
                     ->components([
-                        Toggle::make('is_active')
-                            ->label('Habilitado para Web Ventas')
+                        Toggle::make('is_active')->translateLabel()
+                            ->label(__('Enabled for the sales website'))
                             ->default(false)
                             ->columnSpanFull(),
 
-                        Select::make('status')
-                            ->label('Estado')
+                        Select::make('status')->translateLabel()
+                            ->label(__('Status'))
                             ->options([
-                                'draft' => 'Draft',
-                                'pending' => 'Pending',
-                                'active' => 'Active',
-                                'disapproved' => 'Disapproved',
+                                'draft' => __('Draft'),
+                                'pending' => __('Pending'),
+                                'active' => __('Active'),
+                                'disapproved' => __('Disapproved'),
                             ])
                             ->default('draft')
                             ->required(),
 
-                        TextInput::make('link')
-                            ->label('Product link')
+                        TextInput::make('link')->translateLabel()
+                            ->label(__('Product link'))
                             ->url()
                             ->maxLength(2000)
                             ->columnSpanFull(),
 
-                        TextInput::make('seo_title')
-                            ->label('Título SEO')
+                        TextInput::make('seo_title')->translateLabel()
+                            ->label(__('SEO title'))
                             ->maxLength(255)
                             ->columnSpanFull(),
 
-                        Textarea::make('seo_description')
-                            ->label('Meta descripción')
+                        Textarea::make('seo_description')->translateLabel()
+                            ->label(__('Meta description'))
                             ->rows(3)
                             ->columnSpanFull(),
 
-                        TextInput::make('product_type')
-                            ->label('Product type')
+                        TextInput::make('product_type')->translateLabel()
+                            ->label(__('Product type'))
                             ->maxLength(750),
 
-                        TextInput::make('sale_price')
-                            ->label('Precio oferta')
+                        TextInput::make('sale_price')->translateLabel()
+                            ->label(__('Offer price'))
                             ->numeric()
                             ->prefix('$'),
 
-                        TextInput::make('item_group_id')
-                            ->label('Item group ID')
+                        TextInput::make('item_group_id')->translateLabel()
+                            ->label(__('Item group ID'))
                             ->maxLength(255),
 
-                        DateTimePicker::make('sale_price_start')
-                            ->label('Inicio oferta'),
+                        DateTimePicker::make('sale_price_start')->translateLabel()
+                            ->label(__('Sale start')),
 
-                        DateTimePicker::make('sale_price_end')
-                            ->label('Fin oferta'),
+                        DateTimePicker::make('sale_price_end')->translateLabel()
+                            ->label(__('Sale end')),
                     ]),
 
-                Section::make('Google Merchant Center')
+                Section::make(__('Google Merchant Center'))
                     ->relationship('productGoogle')
-                    ->description('Configuracion y datos sincronizados del producto para Google Shopping.')
+                    ->description(__('Product data synchronized for Google Shopping.'))
                     ->columns(2)
                     ->collapsible()
                     ->collapsed()
                     ->columnSpanFull()
                     ->components([
-                        Toggle::make('is_active')
-                            ->label('Habilitado para Google')
+                        Toggle::make('is_active')->translateLabel()
+                            ->label(__('Enabled for Google'))
                             ->default(false)
                             ->columnSpanFull(),
 
-                        Select::make('status')
-                            ->label('Estado')
+                        Select::make('status')->translateLabel()
+                            ->label(__('Status'))
                             ->options([
-                                'draft' => 'Draft',
-                                'pending' => 'Pending',
-                                'active' => 'Active',
-                                'disapproved' => 'Disapproved',
+                                'draft' => __('Draft'),
+                                'pending' => __('Pending'),
+                                'active' => __('Active'),
+                                'disapproved' => __('Disapproved'),
                             ])
                             ->default('draft')
                             ->required(),
 
-                        DateTimePicker::make('last_synced_at')
-                            ->label('Ultima sincronizacion'),
+                        DateTimePicker::make('last_synced_at')->translateLabel()
+                            ->label(__('Last synchronized')),
 
-                        TextInput::make('google_id')
-                            ->label('Google ID')
+                        TextInput::make('google_id')->translateLabel()
+                            ->label(__('Google ID'))
                             ->maxLength(255),
 
-                        TextInput::make('google_url')
-                            ->label('Google URL')
+                        TextInput::make('google_url')->translateLabel()
+                            ->label(__('Google URL'))
                             ->url()
                             ->maxLength(2000),
 
-                        TextInput::make('title')
-                            ->label('Titulo Google')
+                        TextInput::make('title')->translateLabel()
+                            ->label(__('Google title'))
                             ->maxLength(150)
                             ->columnSpanFull(),
 
-                        Textarea::make('description')
-                            ->label('Descripcion Google')
+                        Textarea::make('description')->translateLabel()
+                            ->label(__('Google description'))
                             ->rows(4)
                             ->columnSpanFull(),
 
-                        TextInput::make('link')
-                            ->label('Product link')
+                        TextInput::make('link')->translateLabel()
+                            ->label(__('Product link'))
                             ->url()
                             ->maxLength(2000)
                             ->columnSpanFull(),
 
-                        TextInput::make('price')
-                            ->label('Precio')
+                        TextInput::make('price')->translateLabel()
+                            ->label(__('Price'))
                             ->numeric()
                             ->prefix('$'),
 
-                        TextInput::make('currency')
-                            ->label('Moneda')
+                        TextInput::make('currency')->translateLabel()
+                            ->label(__('Currency'))
                             ->default('USD')
                             ->minLength(3)
                             ->maxLength(3),
 
-                        Select::make('availability')
-                            ->label('Disponibilidad')
+                        Select::make('availability')->translateLabel()
+                            ->label(__('Availability'))
                             ->options([
-                                'in_stock' => 'In stock',
-                                'out_of_stock' => 'Out of stock',
-                                'preorder' => 'Preorder',
-                                'backorder' => 'Backorder',
+                                'in_stock' => __('In stock'),
+                                'out_of_stock' => __('Out of stock'),
+                                'preorder' => __('Preorder'),
+                                'backorder' => __('Backorder'),
                             ])
                             ->default('in_stock')
                             ->required(),
 
-                        TextInput::make('google_product_category')
-                            ->label('Google product category')
+                        TextInput::make('google_product_category')->translateLabel()
+                            ->label(__('Google product category'))
                             ->maxLength(255),
 
-                        TextInput::make('product_type')
-                            ->label('Product type')
+                        TextInput::make('product_type')->translateLabel()
+                            ->label(__('Product type'))
                             ->maxLength(750),
 
-                        TextInput::make('sale_price')
-                            ->label('Precio oferta')
+                        TextInput::make('sale_price')->translateLabel()
+                            ->label(__('Offer price'))
                             ->numeric()
                             ->prefix('$'),
 
-                        TextInput::make('item_group_id')
-                            ->label('Item group ID')
+                        TextInput::make('item_group_id')->translateLabel()
+                            ->label(__('Item group ID'))
                             ->maxLength(255),
 
-                        DateTimePicker::make('sale_price_start')
-                            ->label('Inicio oferta'),
+                        DateTimePicker::make('sale_price_start')->translateLabel()
+                            ->label(__('Sale start')),
 
-                        DateTimePicker::make('sale_price_end')
-                            ->label('Fin oferta'),
+                        DateTimePicker::make('sale_price_end')->translateLabel()
+                            ->label(__('Sale end')),
 
-                        Textarea::make('sync_errors')
-                            ->label('Sync errors')
-                            ->helperText('JSON array con errores devueltos por Google.')
+                        Textarea::make('sync_errors')->translateLabel()
+                            ->label(__('Sync errors'))
+                            ->helperText(__('JSON array with errors returned by Google.'))
                             ->rows(4)
                             ->formatStateUsing(fn ($state) => blank($state) ? null : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->dehydrateStateUsing(fn ($state) => blank($state) ? null : json_decode($state, true))
@@ -392,126 +392,126 @@ class ProductForm
 
                     ]),
 
-                Section::make('MercadoLibre')
+                Section::make(__('MercadoLibre'))
                     ->relationship('productMercadolibre')
-                    ->description('Configuracion y datos sincronizados del producto para MercadoLibre.')
+                    ->description(__('Product data synchronized for MercadoLibre.'))
                     ->columns(2)
                     ->collapsible()
                     ->collapsed()
                     ->columnSpanFull()
                     ->components([
-                        Toggle::make('is_active')
-                            ->label('Habilitado para MercadoLibre')
+                        Toggle::make('is_active')->translateLabel()
+                            ->label(__('Enabled for MercadoLibre'))
                             ->default(false)
                             ->columnSpanFull(),
 
-                        Select::make('status')
-                            ->label('Estado')
+                        Select::make('status')->translateLabel()
+                            ->label(__('Status'))
                             ->options([
-                                'draft' => 'Draft',
-                                'pending' => 'Pending',
-                                'active' => 'Active',
-                                'paused' => 'Paused',
-                                'error' => 'Error',
+                                'draft' => __('Draft'),
+                                'pending' => __('Pending'),
+                                'active' => __('Active'),
+                                'paused' => __('Paused'),
+                                'error' => __('Error'),
                             ])
                             ->default('draft')
                             ->required(),
 
-                        TextInput::make('ml_id')
-                            ->label('MercadoLibre ID')
+                        TextInput::make('ml_id')->translateLabel()
+                            ->label(__('MercadoLibre ID'))
                             ->maxLength(255),
 
-                        TextInput::make('ml_url')
-                            ->label('MercadoLibre URL')
+                        TextInput::make('ml_url')->translateLabel()
+                            ->label(__('MercadoLibre URL'))
                             ->url()
                             ->maxLength(2000),
 
-                        DateTimePicker::make('last_synced_at')
-                            ->label('Ultima sincronizacion'),
+                        DateTimePicker::make('last_synced_at')->translateLabel()
+                            ->label(__('Last synchronized')),
 
-                        TextInput::make('title')
-                            ->label('Titulo ML')
+                        TextInput::make('title')->translateLabel()
+                            ->label(__('MercadoLibre title'))
                             ->maxLength(255)
                             ->columnSpanFull(),
 
-                        Textarea::make('description')
-                            ->label('Descripción de MercadoLibre')
+                        Textarea::make('description')->translateLabel()
+                            ->label(__('MercadoLibre description'))
                             ->rows(4)
                             ->columnSpanFull(),
 
-                        TextInput::make('category_id')
-                            ->label('Category ID')
+                        TextInput::make('category_id')->translateLabel()
+                            ->label(__('Category ID'))
                             ->maxLength(255),
 
-                        TextInput::make('price')
-                            ->label('Precio')
+                        TextInput::make('price')->translateLabel()
+                            ->label(__('Price'))
                             ->numeric(),
 
-                        TextInput::make('currency_id')
-                            ->label('Moneda')
+                        TextInput::make('currency_id')->translateLabel()
+                            ->label(__('Currency'))
                             ->default('ARS')
                             ->minLength(3)
                             ->maxLength(3),
 
-                        TextInput::make('available_quantity')
-                            ->label('Stock disponible')
+                        TextInput::make('available_quantity')->translateLabel()
+                            ->label(__('Stock available'))
                             ->numeric(),
 
-                        Select::make('buying_mode')
-                            ->label('Buying mode')
+                        Select::make('buying_mode')->translateLabel()
+                            ->label(__('Buying mode'))
                             ->options([
-                                'buy_it_now' => 'Buy it now',
+                                'buy_it_now' => __('Buy it now'),
                             ])
                             ->default('buy_it_now')
                             ->required(),
 
-                        TextInput::make('listing_type_id')
-                            ->label('Listing type ID')
+                        TextInput::make('listing_type_id')->translateLabel()
+                            ->label(__('Listing type ID'))
                             ->maxLength(255),
 
-                        Textarea::make('attributes')
-                            ->label('Attributes')
-                            ->helperText('JSON array de atributos dinámicos.')
+                        Textarea::make('attributes')->translateLabel()
+                            ->label(__('Attributes'))
+                            ->helperText(__('JSON array of dynamic attributes.'))
                             ->rows(4)
                             ->formatStateUsing(fn ($state) => blank($state) ? null : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->dehydrateStateUsing(fn ($state) => blank($state) ? null : json_decode($state, true))
                             ->rule('json')
                             ->columnSpanFull(),
 
-                        Textarea::make('sale_terms')
-                            ->label('Sale terms')
-                            ->helperText('JSON array de términos de venta.')
+                        Textarea::make('sale_terms')->translateLabel()
+                            ->label(__('Sale terms'))
+                            ->helperText(__('JSON array of sale terms.'))
                             ->rows(4)
                             ->formatStateUsing(fn ($state) => blank($state) ? null : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->dehydrateStateUsing(fn ($state) => blank($state) ? null : json_decode($state, true))
                             ->rule('json')
                             ->columnSpanFull(),
 
-                        Textarea::make('shipping')
-                            ->label('Shipping')
-                            ->helperText('JSON object de configuración de envío.')
+                        Textarea::make('shipping')->translateLabel()
+                            ->label(__('Shipping'))
+                            ->helperText(__('JSON object for shipping configuration.'))
                             ->rows(4)
                             ->formatStateUsing(fn ($state) => blank($state) ? null : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->dehydrateStateUsing(fn ($state) => blank($state) ? null : json_decode($state, true))
                             ->rule('json')
                             ->columnSpanFull(),
 
-                        TextInput::make('warranty')
-                            ->label('Garantia')
+                        TextInput::make('warranty')->translateLabel()
+                            ->label(__('Warranty'))
                             ->maxLength(255),
 
-                        Textarea::make('variations')
-                            ->label('Variations')
-                            ->helperText('JSON array de variantes.')
+                        Textarea::make('variations')->translateLabel()
+                            ->label(__('Variations'))
+                            ->helperText(__('JSON array of variations.'))
                             ->rows(4)
                             ->formatStateUsing(fn ($state) => blank($state) ? null : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->dehydrateStateUsing(fn ($state) => blank($state) ? null : json_decode($state, true))
                             ->rule('json')
                             ->columnSpanFull(),
 
-                        Textarea::make('sync_errors')
-                            ->label('Sync errors')
-                            ->helperText('JSON array con errores devueltos por MercadoLibre.')
+                        Textarea::make('sync_errors')->translateLabel()
+                            ->label(__('Sync errors'))
+                            ->helperText(__('JSON array with errors returned by MercadoLibre.'))
                             ->rows(4)
                             ->formatStateUsing(fn ($state) => blank($state) ? null : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->dehydrateStateUsing(fn ($state) => blank($state) ? null : json_decode($state, true))
@@ -520,113 +520,113 @@ class ProductForm
 
                     ]),
 
-                Section::make('ProductMeta')
+                Section::make(__('Meta product'))
                     ->relationship('productMeta')
-                    ->description('Configuracion y datos sincronizados del producto para Meta.')
+                    ->description(__('Product data synchronized for Meta.'))
                     ->columns(2)
                     ->collapsible()
                     ->collapsed()
                     ->columnSpanFull()
                     ->components([
-                        Toggle::make('is_active')
-                            ->label('Habilitado para Meta')
+                        Toggle::make('is_active')->translateLabel()
+                            ->label(__('Enabled for Meta'))
                             ->default(false)
                             ->columnSpanFull(),
 
-                        Select::make('status')
-                            ->label('Estado')
+                        Select::make('status')->translateLabel()
+                            ->label(__('Status'))
                             ->options([
-                                'draft' => 'Draft',
-                                'pending' => 'Pending',
-                                'active' => 'Active',
-                                'rejected' => 'Rejected',
+                                'draft' => __('Draft'),
+                                'pending' => __('Pending'),
+                                'active' => __('Active'),
+                                'rejected' => __('Rejected'),
                             ])
                             ->default('draft')
                             ->required(),
 
-                        TextInput::make('meta_id')
-                            ->label('Meta ID')
+                        TextInput::make('meta_id')->translateLabel()
+                            ->label(__('Meta ID'))
                             ->maxLength(255),
 
-                        TextInput::make('permalink')
-                            ->label('Permalink')
+                        TextInput::make('permalink')->translateLabel()
+                            ->label(__('Permalink'))
                             ->url()
                             ->maxLength(2000),
 
-                        DateTimePicker::make('last_synced_at')
-                            ->label('Ultima sincronizacion'),
+                        DateTimePicker::make('last_synced_at')->translateLabel()
+                            ->label(__('Last synchronized')),
 
-                        TextInput::make('title')
-                            ->label('Titulo Meta')
+                        TextInput::make('title')->translateLabel()
+                            ->label(__('Meta title'))
                             ->maxLength(255)
                             ->columnSpanFull(),
 
-                        Textarea::make('description')
-                            ->label('Descripcion Meta')
+                        Textarea::make('description')->translateLabel()
+                            ->label(__('Meta description'))
                             ->rows(4)
                             ->columnSpanFull(),
 
-                        Select::make('availability')
-                            ->label('Disponibilidad')
+                        Select::make('availability')->translateLabel()
+                            ->label(__('Availability'))
                             ->options([
-                                'in stock' => 'In stock',
-                                'out of stock' => 'Out of stock',
-                                'preorder' => 'Preorder',
-                                'available for order' => 'Available for order',
+                                'in stock' => __('In stock'),
+                                'out of stock' => __('Out of stock'),
+                                'preorder' => __('Preorder'),
+                                'available for order' => __('Available for order'),
                             ]),
 
-                        Select::make('condition')
-                            ->label('Condición')
+                        Select::make('condition')->translateLabel()
+                            ->label(__('Condition'))
                             ->options([
-                                'new' => 'Nuevo',
-                                'used' => 'Usado',
-                                'refurbished' => 'Reacondicionado',
+                                'new' => __('New'),
+                                'used' => __('Used'),
+                                'refurbished' => __('Refurbished'),
                             ])
                             ->default('new'),
 
-                        TextInput::make('price')
-                            ->label('Precio')
+                        TextInput::make('price')->translateLabel()
+                            ->label(__('Price'))
                             ->maxLength(255),
 
-                        TextInput::make('link')
-                            ->label('Product link')
+                        TextInput::make('link')->translateLabel()
+                            ->label(__('Product link'))
                             ->url()
                             ->maxLength(2000)
                             ->columnSpanFull(),
 
-                        TextInput::make('item_group_id')
-                            ->label('Item group ID')
+                        TextInput::make('item_group_id')->translateLabel()
+                            ->label(__('Item group ID'))
                             ->maxLength(255),
 
-                        TextInput::make('color')
-                            ->label('Color')
+                        TextInput::make('color')->translateLabel()
+                            ->label(__('Color'))
                             ->maxLength(255),
 
-                        TextInput::make('size')
-                            ->label('Tamaño')
+                        TextInput::make('size')->translateLabel()
+                            ->label(__('Size'))
                             ->maxLength(255),
 
-                        TextInput::make('google_product_category')
-                            ->label('Google product category')
+                        TextInput::make('google_product_category')->translateLabel()
+                            ->label(__('Google product category'))
                             ->maxLength(255),
 
-                        TextInput::make('product_type')
-                            ->label('Product type')
+                        TextInput::make('product_type')->translateLabel()
+                            ->label(__('Product type'))
                             ->maxLength(255),
 
-                        TextInput::make('sale_price')
-                            ->label('Precio oferta')
+                        TextInput::make('sale_price')->translateLabel()
+                            ->label(__('Offer price'))
                             ->numeric(),
 
-                        DateTimePicker::make('sale_price_start')
-                            ->label('Inicio oferta'),
+                        DateTimePicker::make('sale_price_start')->translateLabel()
+                            ->label(__('Sale start')),
 
-                        DateTimePicker::make('sale_price_end')
-                            ->label('Fin oferta'),
+                        DateTimePicker::make('sale_price_end')->translateLabel()
+                            ->label(__('Sale end')),
 
-                        Textarea::make('sync_errors')
-                            ->label('Sync errors')
-                            ->helperText('JSON array con errores devueltos por Meta.')
+                        Textarea::make('sync_errors')->translateLabel()
+                            ->label(__('Sync errors'))
+                            ->helperText(__('JSON array with errors returned by Meta.'))
                             ->rows(4)
                             ->formatStateUsing(fn ($state) => blank($state) ? null : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->dehydrateStateUsing(fn ($state) => blank($state) ? null : json_decode($state, true))
@@ -638,9 +638,9 @@ class ProductForm
 
     private static function filenameDescription(string $relationship, string $kind): TextInput
     {
-        return TextInput::make('filename_description')
-            ->label('Descripción para el nombre del archivo')
-            ->helperText("Obligatoria y distinta para cada {$kind}. Se usa al cargar o reemplazar el archivo.")
+        return TextInput::make('filename_description')->translateLabel()
+            ->label(__('File name description'))
+            ->helperText(__('The file name description is required and must be unique for each :kind. It is used when uploading or replacing the file.', ['kind' => __($kind)]))
             ->maxLength(100)
             ->required()
             ->rules([
@@ -651,7 +651,7 @@ class ProductForm
 
                     $slug = ProductImageStorage::descriptionSlug($value);
                     if ($slug === '') {
-                        $fail('La descripción debe contener letras o números.');
+                        $fail(__('The image description must contain letters or numbers.'));
 
                         return;
                     }
@@ -662,7 +662,7 @@ class ProductForm
                         ->map(fn (string $description): string => ProductImageStorage::descriptionSlug($description));
 
                     if ($descriptions->filter(fn (string $description): bool => $description === $slug)->count() > 1) {
-                        $fail("La descripción para el nombre del archivo debe ser distinta para cada {$kind}.");
+                        $fail(__('The file name description must be unique for each :kind.', ['kind' => __($kind)]));
 
                         return;
                     }

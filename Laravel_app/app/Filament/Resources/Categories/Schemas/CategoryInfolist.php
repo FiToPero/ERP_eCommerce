@@ -12,21 +12,21 @@ class CategoryInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('parent_id')
+                TextEntry::make('parent_id')->translateLabel()
                     ->numeric()
                     ->placeholder('-'),
-                TextEntry::make('name'),
-                TextEntry::make('slug'),
-                TextEntry::make('description')
+                TextEntry::make('name')->translateLabel(),
+                TextEntry::make('slug')->translateLabel(),
+                TextEntry::make('description')->translateLabel()
                     ->placeholder('-')
                     ->columnSpanFull(),
-                TextEntry::make('deleted_at')
+                TextEntry::make('deleted_at')->translateLabel()
                     ->dateTime()
                     ->visible(fn (Category $record): bool => $record->trashed()),
-                TextEntry::make('created_at')
+                TextEntry::make('created_at')->translateLabel()
                     ->dateTime()
                     ->placeholder('-'),
-                TextEntry::make('updated_at')
+                TextEntry::make('updated_at')->translateLabel()
                     ->dateTime()
                     ->placeholder('-'),
             ]);

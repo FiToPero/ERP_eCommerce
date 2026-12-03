@@ -79,7 +79,7 @@ class ProductVideoUpload extends FileUpload
                         $storage = app(ProductVideoStorage::class);
                         $path = $storage->path($this->getDirectory(), (string) $this->evaluate($this->productName), $description);
                         if ($storage->hasConflict($this->getDiskName(), $path, $record instanceof ProductVideo ? $record->path : null)) {
-                            $fail('Ya existe una imagen, video o archivo con ese nombre.');
+                            $fail(__('An image, video or file with this name already exists.'));
                         }
 
                         continue;
@@ -95,7 +95,7 @@ class ProductVideoUpload extends FileUpload
                         continue;
                     }
 
-                    $fail('El video seleccionado no es válido.');
+                    $fail(__('The selected video is invalid.'));
                 }
             },
         ];

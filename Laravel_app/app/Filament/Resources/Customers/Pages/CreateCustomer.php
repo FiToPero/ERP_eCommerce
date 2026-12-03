@@ -26,8 +26,8 @@ class CreateCustomer extends CreateRecord
                 report($exception);
 
                 Notification::make()
-                    ->title('Cliente creado, pero no se pudo enviar el correo de verificación')
-                    ->body('Comprueba la configuración de correo y vuelve a enviarlo desde la tienda.')
+                    ->title(__('Customer created, but the verification email could not be sent'))
+                    ->body(__('Check the email configuration and resend the verification email from the store.'))
                     ->danger()
                     ->persistent()
                     ->send();
@@ -36,7 +36,7 @@ class CreateCustomer extends CreateRecord
             }
 
             Notification::make()
-                ->title('Cliente creado y correo de verificación enviado')
+                ->title(__('Customer created and verification email sent'))
                 ->success()
                 ->send();
         });

@@ -214,7 +214,7 @@ class PanelAuthenticationTest extends TestCase
         Livewire::test(ResetPassword::class, ['email' => $user->email, 'token' => $token])
             ->set('password', 'nuevaclave123')->set('passwordConfirmation', 'nuevaclave123')
             ->call('resetPassword');
-        FilamentNotification::assertNotified('No tienes acceso al panel');
+        FilamentNotification::assertNotified('You do not have access to the panel');
         $this->assertTrue(Hash::check('password123', $user->fresh()->password));
         $this->assertTrue(Password::broker()->tokenExists($user, $token));
     }

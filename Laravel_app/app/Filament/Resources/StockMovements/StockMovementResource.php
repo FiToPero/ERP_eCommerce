@@ -25,11 +25,24 @@ class StockMovementResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Inventario';
-
     protected static ?int $navigationSort = 20;
 
     protected static ?string $recordTitleAttribute = 'id';
+
+    public static function getModelLabel(): string
+    {
+        return __('Stock movement');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Stock movements');
+    }
+
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('Inventory');
+    }
 
     public static function form(Schema $schema): Schema
     {

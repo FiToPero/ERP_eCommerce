@@ -12,13 +12,13 @@ class CategoryForm
     {
         return $schema
             ->components([
-                TextInput::make('parent_id')
+                TextInput::make('parent_id')->translateLabel()
                     ->numeric(),
-                TextInput::make('name')
+                TextInput::make('name')->translateLabel()
                     ->required(),
-                TextInput::make('slug')
+                TextInput::make('slug')->translateLabel()
                     ->required(),
-                Textarea::make('description')
+                Textarea::make('description')->translateLabel()
                     ->columnSpanFull(),
             ]);
     }

@@ -25,11 +25,24 @@ class StorageResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Inventario';
-
     protected static ?int $navigationSort = 10;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getModelLabel(): string
+    {
+        return __('Storage');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Storages');
+    }
+
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('Inventory');
+    }
 
     public static function form(Schema $schema): Schema
     {

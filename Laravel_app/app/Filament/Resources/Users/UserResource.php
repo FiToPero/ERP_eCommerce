@@ -23,19 +23,26 @@ class UserResource extends Resource
 {
     protected static ?string $model = User::class;
 
-    protected static ?string $navigationLabel = 'Users & Employees';
-
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Users';
-
-    protected static ?string $modelLabel = 'User & Employee';
-
-    protected static ?string $pluralModelLabel = 'Users & Employees';
 
     protected static ?int $navigationSort = 10;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getModelLabel(): string
+    {
+        return __('User & Employee');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Users & Employees');
+    }
+
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('Users');
+    }
 
     public static function form(Schema $schema): Schema
     {

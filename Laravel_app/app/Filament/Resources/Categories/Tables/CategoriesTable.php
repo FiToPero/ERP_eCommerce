@@ -19,22 +19,22 @@ class CategoriesTable
     {
         return $table
             ->columns([
-                TextColumn::make('parent_id')
+                TextColumn::make('parent_id')->translateLabel()
                     ->numeric()
                     ->sortable(),
-                TextColumn::make('name')
+                TextColumn::make('name')->translateLabel()
                     ->searchable(),
-                TextColumn::make('slug')
+                TextColumn::make('slug')->translateLabel()
                     ->searchable(),
-                TextColumn::make('deleted_at')
+                TextColumn::make('deleted_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('created_at')
+                TextColumn::make('created_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
+                TextColumn::make('updated_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

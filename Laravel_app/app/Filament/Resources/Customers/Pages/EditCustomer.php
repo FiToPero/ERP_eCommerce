@@ -46,9 +46,9 @@ class EditCustomer extends EditRecord
     {
         return Action::make('confirmEmailChange')
             ->requiresConfirmation()
-            ->modalHeading('Confirmar cambio de correo')
-            ->modalDescription('El nuevo correo quedará sin verificar y se enviará un enlace de verificación.')
-            ->modalSubmitActionLabel('Confirmar y guardar')
+            ->modalHeading(__('Confirm email change'))
+            ->modalDescription(__('The new email will need verification. A verification link will be sent.'))
+            ->modalSubmitActionLabel(__('Confirm and save'))
             ->action(function (array $arguments): void {
                 $customer = $this->getRecord()->fresh();
                 abort_unless($customer && CustomerResource::canEdit($customer), 403);
@@ -56,8 +56,8 @@ class EditCustomer extends EditRecord
                 if ($customer->trashed() || $customer->email !== ($arguments['originalEmail'] ?? null)
                     || ($this->data['email'] ?? null) !== ($arguments['email'] ?? null)) {
                     Notification::make()
-                        ->title('No se pudo confirmar el cambio de correo')
-                        ->body('Los datos cambiaron. Recarga la página y vuelve a intentarlo.')
+                        ->title(__('The email change could not be confirmed'))
+                        ->body(__('The data has changed. Reload the page and try again.'))
                         ->danger()
                         ->send();
 
@@ -103,8 +103,8 @@ class EditCustomer extends EditRecord
             report($exception);
 
             Notification::make()
-                ->title('No se pudo enviar el correo de verificación')
-                ->body('El cliente sigue sin verificar. Comprueba la configuración de correo y vuelve a enviarlo.')
+                ->title(__('The email verification email could not be sent'))
+                ->body(__('Customer has not verified their email. Check the email configuration and try again.'))
                 ->danger()
                 ->persistent()
                 ->send();
@@ -113,7 +113,7 @@ class EditCustomer extends EditRecord
         }
 
         Notification::make()
-            ->title('Correo de verificación enviado a '.$customer->email)
+            ->title(__('Email verification sent to :email', ['email' => $customer->email]))
             ->success()
             ->send();
     }
@@ -126,16 +126,16 @@ class EditCustomer extends EditRecord
             ForceDeleteAction::make(),
             RestoreAction::make(),
             Action::make('sendVerificationEmail')
-                ->label('Reenviar correo de verificación')
+                ->label(__('Resend verification email'))
                 ->visible(fn (): bool => ! $this->getRecord()->trashed() && ! $this->getRecord()->hasVerifiedEmail())
                 ->requiresConfirmation()
-                ->modalDescription('Se enviará el enlace al correo guardado. Guarda primero los cambios del formulario.')
+                ->modalDescription(__('The saved email address will receive the link. Save changes first.'))
                 ->action(function (): void {
                     $customer = $this->getRecord()->fresh();
                     abort_unless($customer && CustomerResource::canEdit($customer), 403);
 
                     if ($customer->trashed() || $customer->hasVerifiedEmail()) {
-                        Notification::make()->title('El cliente no necesita verificación')->warning()->send();
+                        Notification::make()->title(__('The customer does not need email verification'))->warning()->send();
 
                         return;
                     }
@@ -143,10 +143,10 @@ class EditCustomer extends EditRecord
                     $this->sendVerificationEmail($customer);
                 }),
             Action::make('sendPasswordReset')
-                ->label('Enviar enlace para restablecer contraseña')
+                ->label(__('Send password reset link'))
                 ->visible(fn (): bool => ! $this->getRecord()->trashed())
                 ->requiresConfirmation()
-                ->modalDescription('Se usará el correo y la web guardados. Guarda los cambios antes de enviar el enlace.')
+                ->modalDescription(__('The saved email and website will be used. Save changes before sending the link.'))
                 ->action(function (): void {
                     $customer = $this->getRecord()->fresh();
                     abort_unless($customer && CustomerResource::canEdit($customer), 403);
@@ -161,8 +161,8 @@ class EditCustomer extends EditRecord
                         report($exception);
 
                         Notification::make()
-                            ->title('No se pudo enviar el enlace')
-                            ->body('Comprueba la web del cliente y la configuración de correo.')
+                            ->title(__('There was a problem sending the link'))
+                            ->body(__("The customer's website and email configuration must be checked before sending the link."))
                             ->danger()
                             ->send();
 
@@ -170,12 +170,12 @@ class EditCustomer extends EditRecord
                     }
 
                     if ($status !== Password::RESET_LINK_SENT) {
-                        Notification::make()->title('No se pudo enviar el enlace')->body(__($status))->danger()->send();
+                        Notification::make()->title(__('There was a problem sending the link'))->body(__($status))->danger()->send();
 
                         return;
                     }
 
-                    Notification::make()->title('Enlace de restablecimiento enviado')->success()->send();
+                    Notification::make()->title(__('A password reset link was sent'))->success()->send();
                 }),
         ];
     }

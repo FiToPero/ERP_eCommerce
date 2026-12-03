@@ -1,9 +1,9 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import ProductCardVertical from '@/Components/ProductCardVertical.vue';
-import ProductCardDetails from '../Components/ProductCardDetails.vue';
-import Banner from '../Components/Banner.vue';
-import NavbarTopMenu from '../Components/NavbarTopMenu.vue';
+import ProductCardDetails from '@/Components/ProductCardDetails.vue';
+import Banner from '@/Components/Banner.vue';
+import NavbarTopMenu from '@/Components/NavbarTopMenu.vue';
 
 const API_URL = import.meta.env.VITE_API_URL
 const products = ref([]);

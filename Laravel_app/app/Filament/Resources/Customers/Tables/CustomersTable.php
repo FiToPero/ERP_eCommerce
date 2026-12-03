@@ -19,30 +19,40 @@ class CustomersTable
     {
         return $table
             ->columns([
-                TextColumn::make('customer_name')
+                TextColumn::make('customer_name')->translateLabel()
                     ->searchable(),
-                TextColumn::make('type')
+                TextColumn::make('type')->translateLabel()
+                    ->formatStateUsing(fn (?string $state): ?string => match ($state) {
+                        'personal' => __('Personal'),
+                        'business' => __('Business'),
+                        default => $state,
+                    })
                     ->searchable(),
-                TextColumn::make('web')
+                TextColumn::make('web')->translateLabel()
                     ->searchable(),
-                TextColumn::make('email')
-                    ->label('Email address')
+                TextColumn::make('email')->translateLabel()
+                    ->label(__('Email address'))
                     ->searchable(),
-                TextColumn::make('email_verified_at')
+                TextColumn::make('email_verified_at')->translateLabel()
                     ->dateTime()
                     ->sortable(),
-                TextColumn::make('type')
+                TextColumn::make('type')->translateLabel()
+                    ->formatStateUsing(fn (?string $state): ?string => match ($state) {
+                        'personal' => __('Personal'),
+                        'business' => __('Business'),
+                        default => $state,
+                    })
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('created_at')
+                TextColumn::make('created_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
+                TextColumn::make('updated_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('deleted_at')
+                TextColumn::make('deleted_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

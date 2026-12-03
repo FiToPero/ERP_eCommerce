@@ -13,16 +13,16 @@ class StorageForm
     {
         return $schema
             ->components([
-                TextInput::make('name')
+                TextInput::make('name')->translateLabel()
                     ->required(),
-                TextInput::make('code')
+                TextInput::make('code')->translateLabel()
                     ->required(),
-                Textarea::make('description')
+                Textarea::make('description')->translateLabel()
                     ->columnSpanFull(),
-                TextInput::make('location'),
-                Toggle::make('is_active')
+                TextInput::make('location')->translateLabel(),
+                Toggle::make('is_active')->translateLabel()
                     ->required(),
-                TextInput::make('metadata'),
+                TextInput::make('metadata')->translateLabel(),
             ]);
     }
 }

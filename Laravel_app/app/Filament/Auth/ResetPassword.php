@@ -32,8 +32,8 @@ class ResetPassword extends BaseResetPassword
             && $broker->tokenExists($user, $this->token)
         ) {
             Notification::make()
-                ->title('No tienes acceso al panel')
-                ->body('Contacta con un administrador para que revise tu acceso.')
+                ->title(__('You do not have access to the panel'))
+                ->body(__('Contact an administrator to review your access.'))
                 ->danger()
                 ->send();
 

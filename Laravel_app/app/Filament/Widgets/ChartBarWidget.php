@@ -7,7 +7,10 @@ use App\Models\Category;
 
 class ChartBarWidget extends ChartWidget
 {
-    protected ?string $heading = 'Products for category';
+    public function getHeading(): ?string
+    {
+        return __('Products for category');
+    }
 
     protected function getData(): array
     {
@@ -19,7 +22,7 @@ class ChartBarWidget extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Products',
+                    'label' => __('Products'),
                     'data' => $results->pluck('products_count')->toArray(),
                     'backgroundColor' => '#4ade80',
                 ],
@@ -43,7 +46,7 @@ class ChartBarWidget extends ChartWidget
                 ],
                 'title' => [
                     'display' => true,
-                    'text' => 'Top 10 Categories by Product Count',
+                    'text' => __('Top 10 Categories by Product Count'),
                 ],
             ],
             'scales' => [

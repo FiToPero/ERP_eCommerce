@@ -23,11 +23,24 @@ class EmployeeResource extends Resource
 {
     protected static ?string $model = Employee::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'RR.HH.';
-
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
     protected static ?string $recordTitleAttribute = 'last_name';
+
+    public static function getModelLabel(): string
+    {
+        return __('Employee');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Employees');
+    }
+
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('Human resources');
+    }
 
     public static function form(Schema $schema): Schema
     {

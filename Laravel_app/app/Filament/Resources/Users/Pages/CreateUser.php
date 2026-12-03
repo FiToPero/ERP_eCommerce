@@ -59,8 +59,8 @@ class CreateUser extends CreateRecord
                 report($exception);
 
                 Notification::make()
-                    ->title('No se pudo enviar el correo de verificación')
-                    ->body('El correo no está verificado. Comprueba la configuración de correo y vuelve a enviarlo.')
+                    ->title(__('The email verification email could not be sent'))
+                    ->body(__('Email is not verified. Check the email configuration and try again.'))
                     ->danger()
                     ->send();
 
@@ -68,7 +68,7 @@ class CreateUser extends CreateRecord
             }
 
             Notification::make()
-                ->title('Email de verificación enviado a '.$user->email)
+                ->title(__('Email verification sent to :email', ['email' => $user->email]))
                 ->success()
                 ->send();
         });

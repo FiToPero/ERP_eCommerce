@@ -52,9 +52,9 @@ class EditEmployee extends EditRecord
     {
         return Action::make('confirmEmailChange')
             ->requiresConfirmation()
-            ->modalHeading('Confirmar cambio de correo')
-            ->modalDescription('El nuevo correo quedará sin verificar y se enviará un enlace de verificación.')
-            ->modalSubmitActionLabel('Confirmar y guardar')
+            ->modalHeading(__('Confirm email change'))
+            ->modalDescription(__('The new email will need verification. A verification link will be sent.'))
+            ->modalSubmitActionLabel(__('Confirm and save'))
             ->action(function (array $arguments): void {
                 $employee = $this->getRecord()->fresh();
                 abort_unless($employee && EmployeeResource::canEdit($employee), 403);
@@ -65,8 +65,8 @@ class EditEmployee extends EditRecord
                     || $user->email !== ($arguments['originalEmail'] ?? null)
                     || ($this->data['user']['email'] ?? null) !== ($arguments['email'] ?? null)) {
                     Notification::make()
-                        ->title('No se pudo confirmar el cambio de correo')
-                        ->body('Los datos cambiaron. Recarga la página y vuelve a intentarlo.')
+                        ->title(__('The email change could not be confirmed'))
+                        ->body(__('The data has changed. Reload the page and try again.'))
                         ->danger()
                         ->send();
 
@@ -88,7 +88,7 @@ class EditEmployee extends EditRecord
     {
         $user = $this->getRecord()->user()->first();
         if (! $user) {
-            throw ValidationException::withMessages(['data.user.email' => 'El empleado no tiene un usuario asociado.']);
+            throw ValidationException::withMessages(['data.user.email' => __(__('Employee has no associated user.'))]);
         }
 
         $assignments = app(UserRoleAssignments::class);
@@ -133,14 +133,14 @@ class EditEmployee extends EditRecord
             ViewAction::make(),
             DeleteAction::make(),
             Action::make('sendVerificationEmail')
-                ->label('Reenviar correo de verificación')
+                ->label(__('Resend verification email'))
                 ->visible(fn (): bool => ! $this->getRecord()->trashed() && ($this->getRecord()->user?->hasVerifiedEmail() === false))
                 ->requiresConfirmation()
-                ->modalDescription('Se enviará el enlace a la dirección guardada. Si modificaste el correo, guarda los cambios primero.')
+                ->modalDescription(__('The saved email address will receive the link. Save changes first if the email has changed.'))
                 ->action(function (): void {
                     $user = $this->authorizedUser();
                     if ($user->hasVerifiedEmail()) {
-                        Notification::make()->title('El usuario no necesita verificación')->warning()->send();
+                        Notification::make()->title(__('The user does not need email verification'))->warning()->send();
 
                         return;
                     }
@@ -148,15 +148,15 @@ class EditEmployee extends EditRecord
                     app(UserEmailVerification::class)->sendWithNotification($user);
                 }),
             Action::make('sendPasswordReset')
-                ->label('Enviar enlace para restablecer contraseña')
+                ->label(__('Send password reset link'))
                 ->visible(fn (): bool => ! $this->getRecord()->trashed() && $this->getRecord()->user !== null)
                 ->requiresConfirmation()
                 ->action(function (): void {
                     $user = $this->authorizedUser();
                     if (! $user->canAccessPanel(Filament::getCurrentOrDefaultPanel())) {
                         Notification::make()
-                            ->title('El usuario no tiene acceso al panel')
-                            ->body('Asigna un rol con acceso al panel antes de enviar el enlace.')
+                            ->title(__('The user does not have access to the panel'))
+                            ->body(__('Assign a role with panel access before sending the link.'))
                             ->danger()
                             ->send();
 
@@ -171,12 +171,12 @@ class EditEmployee extends EditRecord
                         });
 
                     if ($status !== Password::RESET_LINK_SENT) {
-                        Notification::make()->title('No se pudo enviar el enlace')->body(__($status))->danger()->send();
+                        Notification::make()->title(__('There was a problem sending the link'))->body(__($status))->danger()->send();
 
                         return;
                     }
 
-                    Notification::make()->title('Enlace de restablecimiento enviado')->success()->send();
+                    Notification::make()->title(__('A password reset link was sent'))->success()->send();
                 }),
         ];
     }

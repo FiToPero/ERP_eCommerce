@@ -14,31 +14,32 @@ class EmployeeForm
     {
         return $schema
             ->components([
-                TextInput::make('first_name')
+                TextInput::make('first_name')->translateLabel()
                     ->required(),
-                TextInput::make('last_name')
+                TextInput::make('last_name')->translateLabel()
                     ->required(),
-                TextInput::make('type_identity')
+                TextInput::make('type_identity')->translateLabel()
                     ->required()
                     ->default('DNI'),
-                TextInput::make('identity_number')
+                TextInput::make('identity_number')->translateLabel()
                     ->required(),
-                TextInput::make('CUIL')
+                TextInput::make('CUIL')->translateLabel()
+                    ->label(__('CUIL'))
                     ->required(),
-                TextInput::make('phone')
+                TextInput::make('phone')->translateLabel()
                     ->tel()
                     ->required(),
-                TextInput::make('position'),
-                TextInput::make('address'),
-                TextInput::make('city'),
-                TextInput::make('state'),
-                TextInput::make('country'),
-                TextInput::make('postal_code'),
-                DatePicker::make('birthdate'),
-                TextInput::make('marital_status'),
-                Section::make('User Employee')
+                TextInput::make('position')->translateLabel(),
+                TextInput::make('address')->translateLabel(),
+                TextInput::make('city')->translateLabel(),
+                TextInput::make('state')->translateLabel(),
+                TextInput::make('country')->translateLabel(),
+                TextInput::make('postal_code')->translateLabel(),
+                DatePicker::make('birthdate')->translateLabel(),
+                TextInput::make('marital_status')->translateLabel(),
+                Section::make(__('User employee'))
                     ->relationship('user')
-                    ->description('Configuración del user.')
+                    ->description(__('User settings.'))
                     ->columns(2)
                     ->collapsible()
                     ->collapsed()

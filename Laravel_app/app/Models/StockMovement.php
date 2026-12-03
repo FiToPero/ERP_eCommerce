@@ -36,19 +36,19 @@ class StockMovement extends Model
     public static function directionOptions(): array
     {
         return [
-            'in'  => 'In',
-            'out' => 'Out',
+            'in'  => __('In'),
+            'out' => __('Out'),
         ];
     }
 
     public static function typeOptions(): array
     {
         return [
-            'purchase'     => 'Purchase',
-            'sale'         => 'Sale',
-            'adjust'       => 'Adjustment',
-            'transfer_in'  => 'Transfer In',
-            'transfer_out' => 'Transfer Out',
+            'purchase'     => __('Purchase'),
+            'sale'         => __('Sale'),
+            'adjust'       => __('Adjustment'),
+            'transfer_in'  => __('Transfer In'),
+            'transfer_out' => __('Transfer Out'),
         ];
     }
 

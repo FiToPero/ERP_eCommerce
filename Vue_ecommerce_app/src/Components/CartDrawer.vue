@@ -1,0 +1,117 @@
+
+<script setup>
+import { useCartStore } from '@/stores/cartStore'
+import CartItem from './CartItem.vue'
+import CartEmpty from './CartEmpty.vue'
+import CartSummary from './CartSummary.vue'
+
+const cart = useCartStore()
+</script>
+
+<template>
+    <Teleport to="body">
+
+        <Transition name="fade">
+
+            <div
+                v-if="cart.isDrawerOpen"
+                class="fixed inset-0 bg-black/40 z-50"
+                @click="cart.closeDrawer()"
+            >
+
+                <Transition name="slide">
+
+                    <aside
+                        v-if="cart.isDrawerOpen"
+                        @click.stop
+                        class="absolute right-0 top-0 h-full w-full sm:max-w-md bg-white shadow-xl flex flex-col"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Carrito de compras"
+                    >
+
+                        <!-- Header -->
+                        <div class="flex justify-between items-center p-5 border-b">
+
+                            <h2 class="text-lg font-semibold">
+                                Mi carrito
+                                <span class="text-gray-400 text-sm">
+                                    ({{ cart.totalItems }})
+                                </span>
+                            </h2>
+
+                            <button
+                                @click="cart.closeDrawer()"
+                                class="text-gray-500 hover:text-black text-2xl"
+                                aria-label="Cerrar carrito"
+                            >
+                                &times;
+                            </button>
+
+                        </div>
+
+                        <!-- Productos -->
+                        <div class="flex-1 overflow-y-auto px-5">
+
+                            <CartEmpty v-if="cart.isEmpty" />
+
+                            <CartItem
+                                v-for="item in cart.items"
+                                :key="`${item.product_id}-${item.variant_id ?? 'default'}`"
+                                :item="item"
+                                @update-quantity="cart.updateQuantity(item.product_id, item.variant_id, $event)"
+                                @remove="cart.removeItem(item.product_id, item.variant_id)"
+                            />
+
+                        </div>
+
+                        <!-- Footer -->
+                        <div
+                            v-if="!cart.isEmpty"
+                            class="border-t p-5"
+                        >
+
+                            <CartSummary :subtotal="cart.subtotal" />
+
+                            <RouterLink
+                                to="/cart"
+                                @click="cart.closeDrawer()"
+                                class="block text-center mt-4 text-sm underline text-gray-600"
+                            >
+                                Ver carrito completo
+                            </RouterLink>
+
+                        </div>
+
+                    </aside>
+
+                </Transition>
+
+            </div>
+
+        </Transition>
+
+    </Teleport>
+</template>
+
+<style scoped>
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.25s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
+
+.slide-enter-active,
+.slide-leave-active {
+    transition: transform 0.3s ease;
+}
+
+.slide-enter-from,
+.slide-leave-to {
+    transform: translateX(100%);
+}
+</style>

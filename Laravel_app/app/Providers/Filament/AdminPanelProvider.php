@@ -60,12 +60,6 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
-            ->navigationGroups([
-                'Catálogo',
-                'Inventario',
-                'Users',
-                'RR.HH.',
-            ])
             ->plugins([
                 FilamentShieldPlugin::make(),
                 FilamentLanguageSwitcherPlugin::make()

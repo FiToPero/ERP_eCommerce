@@ -21,26 +21,26 @@ class CustomerForm
         return $schema
             ->columns(2)
             ->components([
-                TextInput::make('customer_name')
+                TextInput::make('customer_name')->translateLabel()
                     ->required(),
-                Select::make('type')
+                Select::make('type')->translateLabel()
                     ->default('personal')
                     ->options([
-                        'personal' => 'Personal',
-                        'business' => 'Business',
+                        'personal' => __('Personal'),
+                        'business' => __('Business'),
                     ]),
-                Select::make('web')
+                Select::make('web')->translateLabel()
                     ->required()
                     ->options([
                         env('FRONTEND_URL_WEB_01') => env('FRONTEND_URL_WEB_01'),
                         env('FRONTEND_URL_WEB_02') => env('FRONTEND_URL_WEB_02'),
                     ])
-                    ->helperText('Origen de la tienda, por ejemplo https://tienda.example.'),
-                TextInput::make('email')
-                    ->label('Email address')
+                    ->helperText(__('Website origin, for example https://store.example.')),
+                TextInput::make('email')->translateLabel()
+                    ->label(__('Email address'))
                     ->email()
                     ->required(),
-                TextInput::make('password')
+                TextInput::make('password')->translateLabel()
                     ->password()
                     ->revealable()
                     ->visibleOn('create')
@@ -48,68 +48,68 @@ class CustomerForm
                     ->dehydrated(fn (?string $state, string $operation): bool => filled($state) && $operation === 'create')
                     ->same('passwordConfirmation')
                     ->validationAttribute('password'),
-                TextInput::make('passwordConfirmation')
-                    ->label('Confirm password')
+                TextInput::make('passwordConfirmation')->translateLabel()
+                    ->label(__('Confirm password'))
                     ->password()
                     ->revealable()
                     ->visibleOn('create')
                     ->required()
                     ->dehydrated(false),
-                DateTimePicker::make('email_verified_at')
+                DateTimePicker::make('email_verified_at')->translateLabel()
                     ->visibleOn('edit'),
-                Toggle::make('profile_enabled')
-                    ->label('Agregar perfil')
+                Toggle::make('profile_enabled')->translateLabel()
+                    ->label(__('Add profile'))
                     ->live()
                     ->dehydrated(false)
                     ->visible(fn (?Customer $record): bool => ! $record?->profile()->exists())
                     ->columnSpanFull(),
-                Section::make('Profile')
+                Section::make(__('Profile'))
                     ->relationship('profile')
                     ->visible(fn (Get $get, ?Customer $record): bool => (bool) $get('profile_enabled') || (bool) $record?->profile()->exists())
-                    ->description('Configuración del perfil.')
+                    ->description(__('Profile settings.'))
                     ->columns(2)
                     ->collapsible()
                     ->collapsed()
                     ->columnSpanFull()
                     ->components([
-                        TextInput::make('first_name')
-                            ->label('First name')
+                        TextInput::make('first_name')->translateLabel()
+                            ->label(__('First name'))
                             ->maxLength(255),
-                        TextInput::make('last_name')
-                            ->label('Last name')
+                        TextInput::make('last_name')->translateLabel()
+                            ->label(__('Last name'))
                             ->maxLength(255),
-                        TextInput::make('company_name')
-                            ->label('Company name')
+                        TextInput::make('company_name')->translateLabel()
+                            ->label(__('Company name'))
                             ->maxLength(255),
-                        TextInput::make('cuit')
-                            ->label('CUIT')
+                        TextInput::make('cuit')->translateLabel()
+                            ->label(__('CUIT'))
                             ->required()
                             ->maxLength(255),
-                        TextInput::make('phone')
-                            ->label('Phone')
+                        TextInput::make('phone')->translateLabel()
+                            ->label(__('Phone'))
                             ->required()
                             ->maxLength(255),
-                        DatePicker::make('birthdate')
-                            ->label('Birthdate'),
-                        Textarea::make('bio')
-                            ->label('Bio'),
-                        TextInput::make('website')
-                            ->label('Website')
+                        DatePicker::make('birthdate')->translateLabel()
+                            ->label(__('Birthdate')),
+                        Textarea::make('bio')->translateLabel()
+                            ->label(__('Bio')),
+                        TextInput::make('website')->translateLabel()
+                            ->label(__('Website'))
                             ->maxLength(255),
-                        TextInput::make('instagram')
-                            ->label('Instagram')
+                        TextInput::make('instagram')->translateLabel()
+                            ->label(__('Instagram'))
                             ->maxLength(255),
-                        TextInput::make('twitter')
-                            ->label('Twitter')
+                        TextInput::make('twitter')->translateLabel()
+                            ->label(__('Twitter'))
                             ->maxLength(255),
-                        TextInput::make('linkedin')
-                            ->label('LinkedIn')
+                        TextInput::make('linkedin')->translateLabel()
+                            ->label(__('LinkedIn'))
                             ->maxLength(255),
-                        TextInput::make('github')
-                            ->label('GitHub')
+                        TextInput::make('github')->translateLabel()
+                            ->label(__('GitHub'))
                             ->maxLength(255),
-                        TextInput::make('facebook')
-                            ->label('Facebook')
+                        TextInput::make('facebook')->translateLabel()
+                            ->label(__('Facebook'))
                             ->maxLength(255),
                     ]),
             ]);

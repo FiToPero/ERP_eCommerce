@@ -142,7 +142,7 @@ const actionItems = computed(() => {
         content: 2,
         max: 99,
       },
-      onClick: () => {},
+      onClick: () => router.push('/cart'),
     },
 
   ];

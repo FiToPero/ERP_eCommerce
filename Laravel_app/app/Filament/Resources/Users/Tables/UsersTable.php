@@ -20,26 +20,26 @@ class UsersTable
     {
         return $table
             ->columns([
-                TextColumn::make('name')
+                TextColumn::make('name')->translateLabel()
                     ->searchable(),
-                TextColumn::make('email')
-                    ->label('Email address')
+                TextColumn::make('email')->translateLabel()
+                    ->label(__('Email address'))
                     ->searchable(),
-                IconColumn::make('is_active')
-                    ->label('Activo')
+                IconColumn::make('is_active')->translateLabel()
+                    ->label(__('Active'))
                     ->boolean(),
-                TextColumn::make('roles.name')
-                    ->label('Roles')
+                TextColumn::make('roles.name')->translateLabel()
+                    ->label(__('Roles'))
                     ->badge()
-                    ->placeholder('No roles assigned'),
-                TextColumn::make('email_verified_at')
+                    ->placeholder(__('No roles assigned')),
+                TextColumn::make('email_verified_at')->translateLabel()
                     ->dateTime()
                     ->sortable(),
-                TextColumn::make('created_at')
+                TextColumn::make('created_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
+                TextColumn::make('updated_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

@@ -87,7 +87,7 @@ class ProductImageUpload extends FileUpload
                             $description,
                         );
                         if ($storage->hasConflict($this->getDiskName(), $path, $record instanceof ProductImage ? $record->path : null)) {
-                            $fail('Ya existe una imagen o un archivo con ese nombre.');
+                            $fail(__('An image or file with this name already exists.'));
                         }
 
                         continue;
@@ -103,7 +103,7 @@ class ProductImageUpload extends FileUpload
                         continue;
                     }
 
-                    $fail('La imagen seleccionada no es válida.');
+                    $fail(__('The selected image is invalid.'));
                 }
             },
         ];

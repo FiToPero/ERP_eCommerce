@@ -13,22 +13,22 @@ class StorageInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('name'),
-                TextEntry::make('code'),
-                TextEntry::make('description')
+                TextEntry::make('name')->translateLabel(),
+                TextEntry::make('code')->translateLabel(),
+                TextEntry::make('description')->translateLabel()
                     ->placeholder('-')
                     ->columnSpanFull(),
-                TextEntry::make('location')
+                TextEntry::make('location')->translateLabel()
                     ->placeholder('-'),
-                IconEntry::make('is_active')
+                IconEntry::make('is_active')->translateLabel()
                     ->boolean(),
-                TextEntry::make('created_at')
+                TextEntry::make('created_at')->translateLabel()
                     ->dateTime()
                     ->placeholder('-'),
-                TextEntry::make('updated_at')
+                TextEntry::make('updated_at')->translateLabel()
                     ->dateTime()
                     ->placeholder('-'),
-                TextEntry::make('deleted_at')
+                TextEntry::make('deleted_at')->translateLabel()
                     ->dateTime()
                     ->visible(fn (Storage $record): bool => $record->trashed()),
             ]);

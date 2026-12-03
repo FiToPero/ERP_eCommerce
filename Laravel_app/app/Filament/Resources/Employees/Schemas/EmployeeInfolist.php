@@ -14,66 +14,68 @@ class EmployeeInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('first_name'),
-                TextEntry::make('last_name'),
-                TextEntry::make('type_identity'),
-                TextEntry::make('identity_number'),
-                TextEntry::make('CUIL'),
-                TextEntry::make('phone'),
-                TextEntry::make('position')
+                TextEntry::make('first_name')->translateLabel(),
+                TextEntry::make('last_name')->translateLabel(),
+                TextEntry::make('type_identity')->translateLabel()
+                    ->formatStateUsing(fn (?string $state): ?string => filled($state) ? __($state) : $state),
+                TextEntry::make('identity_number')->translateLabel(),
+                TextEntry::make('CUIL')->translateLabel(),
+                TextEntry::make('phone')->translateLabel(),
+                TextEntry::make('position')->translateLabel()
                     ->placeholder('-'),
-                TextEntry::make('address')
+                TextEntry::make('address')->translateLabel()
                     ->placeholder('-'),
-                TextEntry::make('city')
+                TextEntry::make('city')->translateLabel()
                     ->placeholder('-'),
-                TextEntry::make('state')
+                TextEntry::make('state')->translateLabel()
                     ->placeholder('-'),
-                TextEntry::make('country')
+                TextEntry::make('country')->translateLabel()
                     ->placeholder('-'),
-                TextEntry::make('postal_code')
+                TextEntry::make('postal_code')->translateLabel()
                     ->placeholder('-'),
-                TextEntry::make('birthdate')
+                TextEntry::make('birthdate')->translateLabel()
                     ->date()
                     ->placeholder('-'),
-                TextEntry::make('marital_status')
+                TextEntry::make('marital_status')->translateLabel()
+                    ->formatStateUsing(fn (?string $state): ?string => filled($state) ? __($state) : $state)
                     ->placeholder('-'),
-                TextEntry::make('created_at')
+                TextEntry::make('created_at')->translateLabel()
                     ->dateTime()
                     ->placeholder('-'),
-                TextEntry::make('updated_at')
+                TextEntry::make('updated_at')->translateLabel()
                     ->dateTime()
                     ->placeholder('-'),
-                Section::make('User Information')
+                Section::make(__('User information'))
                     ->columns(2)
                     ->columnSpanFull()
                     ->components([
-                        TextEntry::make('user.id')
-                            ->label('ID')
+                        TextEntry::make('user.id')->translateLabel()
+                            ->label(__('ID'))
                             ->placeholder('-'),
-                        TextEntry::make('user.user_name')
+                        TextEntry::make('user.user_name')->translateLabel()
                             ->placeholder('-'),
-                        TextEntry::make('user.email')
-                            ->label('Email address')
+                        TextEntry::make('user.email')->translateLabel()
+                            ->label(__('Email address'))
                             ->placeholder('-'),
-                        TextEntry::make('user.roles.name')
-                            ->label('Roles')
+                        TextEntry::make('user.roles.name')->translateLabel()
+                            ->label(__('Roles'))
                             ->badge()
-                            ->placeholder('Sin rol'),
-                        TextEntry::make('user.type')
+                            ->placeholder(__('No role')),
+                        TextEntry::make('user.type')->translateLabel()
                             ->placeholder('-'),
-                        IconEntry::make('user.is_active')
+                        IconEntry::make('user.is_active')->translateLabel()
                             ->boolean()
                             ->visible(fn (Employee $record): bool => $record->user !== null),
-                        TextEntry::make('user.email_verified_at')
+                        TextEntry::make('user.email_verified_at')->translateLabel()
                             ->dateTime()
                             ->placeholder('-'),
-                        TextEntry::make('user.created_at')
+                        TextEntry::make('user.created_at')->translateLabel()
                             ->dateTime()
                             ->placeholder('-'),
-                        TextEntry::make('user.updated_at')
+                        TextEntry::make('user.updated_at')->translateLabel()
                             ->dateTime()
                             ->placeholder('-'),
-                        TextEntry::make('user.deleted_at')
+                        TextEntry::make('user.deleted_at')->translateLabel()
                             ->dateTime()
                             ->placeholder('-'),
                     ]),

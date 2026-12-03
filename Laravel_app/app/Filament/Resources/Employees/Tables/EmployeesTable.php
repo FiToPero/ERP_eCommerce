@@ -19,54 +19,56 @@ class EmployeesTable
     {
         return $table
             ->columns([
-                TextColumn::make('user.user_name')
-                    ->label('User Name')
+                TextColumn::make('user.user_name')->translateLabel()
+                    ->label(__('User name'))
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('first_name')
+                TextColumn::make('first_name')->translateLabel()
                     ->searchable(),
-                TextColumn::make('last_name')
+                TextColumn::make('last_name')->translateLabel()
                     ->searchable(),
-                TextColumn::make('type_identity')
+                TextColumn::make('type_identity')->translateLabel()
+                    ->formatStateUsing(fn (?string $state): ?string => filled($state) ? __($state) : $state)
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('identity_number')
+                TextColumn::make('identity_number')->translateLabel()
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('CUIL')
-                    ->label('CUIL')
+                TextColumn::make('CUIL')->translateLabel()
+                    ->label(__('CUIL'))
                     ->searchable(),
-                TextColumn::make('phone')
+                TextColumn::make('phone')->translateLabel()
                     ->searchable(),
-                TextColumn::make('position')
+                TextColumn::make('position')->translateLabel()
                     ->searchable(),
-                TextColumn::make('address')
+                TextColumn::make('address')->translateLabel()
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('city')
+                TextColumn::make('city')->translateLabel()
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('state')
+                TextColumn::make('state')->translateLabel()
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('country')
+                TextColumn::make('country')->translateLabel()
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('postal_code')
+                TextColumn::make('postal_code')->translateLabel()
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('birthdate')
+                TextColumn::make('birthdate')->translateLabel()
                     ->date()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('marital_status')
+                TextColumn::make('marital_status')->translateLabel()
+                    ->formatStateUsing(fn (?string $state): ?string => filled($state) ? __($state) : $state)
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('created_at')
+                TextColumn::make('created_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
+                TextColumn::make('updated_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

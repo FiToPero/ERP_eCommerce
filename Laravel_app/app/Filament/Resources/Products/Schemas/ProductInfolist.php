@@ -18,43 +18,44 @@ class ProductInfolist
         return $schema
             ->columns(2)
             ->components([
-                TextEntry::make('id')
-                    ->label('ID'),
+                TextEntry::make('id')->translateLabel()
+                    ->label(__('ID')),
 
-                TextEntry::make('name')
-                    ->label('Nombre'),
+                TextEntry::make('name')->translateLabel()
+                    ->label(__('Name')),
 
-                TextEntry::make('category.name')
-                    ->label('Categoría'),
+                TextEntry::make('category.name')->translateLabel()
+                    ->label(__('Category')),
 
-                TextEntry::make('sku')
-                    ->label('SKU'),
+                TextEntry::make('sku')->translateLabel()
+                    ->label(__('SKU')),
 
-                TextEntry::make('slug'),
+                TextEntry::make('slug')->translateLabel(),
 
-                TextEntry::make('short_description')
-                    ->label('Descripción corta')
+                TextEntry::make('short_description')->translateLabel()
+                    ->label(__('Short description'))
                     ->columnSpanFull(),
 
-                TextEntry::make('description')
-                    ->label('Descripción')
+                TextEntry::make('description')->translateLabel()
+                    ->label(__('Description'))
                     ->placeholder('-')
                     ->columnSpanFull(),
 
-                TextEntry::make('brand')
-                    ->label('Marca')
+                TextEntry::make('brand')->translateLabel()
+                    ->label(__('Brand'))
                     ->placeholder('-'),
 
-                TextEntry::make('barcode')
-                    ->label('Código de barras')
+                TextEntry::make('barcode')->translateLabel()
+                    ->label(__('Barcode'))
                     ->placeholder('-'),
 
-                TextEntry::make('mpn')
-                    ->label('MPN')
+                TextEntry::make('mpn')->translateLabel()
+                    ->label(__('MPN'))
                     ->placeholder('-'),
 
-                TextEntry::make('condition')
-                    ->label('Condición')
+                TextEntry::make('condition')->translateLabel()
+                    ->label(__('Condition'))
+                    ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'new'         => 'success',
@@ -63,68 +64,69 @@ class ProductInfolist
                         default       => 'gray',
                     }),
 
-                IconEntry::make('identifier_exists')
-                    ->label('Identificadores válidos')
+                IconEntry::make('identifier_exists')->translateLabel()
+                    ->label(__('Valid identifiers'))
                     ->boolean(),
 
-                TextEntry::make('availability_date')
-                    ->label('Fecha de disponibilidad')
+                TextEntry::make('availability_date')->translateLabel()
+                    ->label(__('Availability date'))
                     ->dateTime()
                     ->placeholder('-'),
 
-                RepeatableEntry::make('images')
-                    ->label('Datos de las imágenes')
+                RepeatableEntry::make('images')->translateLabel()
+                    ->label(__('Image data'))
                     ->getStateUsing(fn (Product $record) => $record->images)
                     ->schema([
-                        ImageEntry::make('url')
-                            ->label('Imagen')
+                        ImageEntry::make('url')->translateLabel()
+                            ->label(__('Image'))
                             ->imageHeight(120),
-                        TextEntry::make('filename_description')
-                            ->label('Descripción para el nombre del archivo'),
-                        TextEntry::make('alt_text')
-                            ->label('Texto alternativo')
+                        TextEntry::make('filename_description')->translateLabel()
+                            ->label(__('File name description')),
+                        TextEntry::make('alt_text')->translateLabel()
+                            ->label(__('Text alternative'))
                             ->placeholder('-'),
-                        TextEntry::make('title')
-                            ->label('Título de la imagen')
+                        TextEntry::make('title')->translateLabel()
+                            ->label(__('Image title'))
                             ->placeholder('-'),
-                        TextEntry::make('description')
-                            ->label('Descripción de la imagen')
+                        TextEntry::make('description')->translateLabel()
+                            ->label(__('Description for the image'))
                             ->placeholder('-'),
                     ])
                     ->columnSpanFull(),
 
-                RepeatableEntry::make('videos')
-                    ->label('Videos del producto')
+                RepeatableEntry::make('videos')->translateLabel()
+                    ->label(__('Product videos'))
                     ->getStateUsing(fn (Product $record) => $record->videos)
                     ->schema([
-                        TextEntry::make('filename_description')
-                            ->label('Descripción para el nombre del archivo'),
-                        TextEntry::make('title')
-                            ->label('Título del video')
+                        TextEntry::make('filename_description')->translateLabel()
+                            ->label(__('File name description')),
+                        TextEntry::make('title')->translateLabel()
+                            ->label(__('Video title'))
                             ->placeholder('-'),
-                        TextEntry::make('description')
-                            ->label('Descripción del video')
+                        TextEntry::make('description')->translateLabel()
+                            ->label(__('Description for the video'))
                             ->placeholder('-'),
-                        ViewEntry::make('url')
-                            ->label('Video')
+                        ViewEntry::make('url')->translateLabel()
+                            ->label(__('Video'))
                             ->view('filament.infolists.components.product-video')
                             ->columnSpanFull(),
                     ])
                     ->columnSpanFull(),
 
-                Section::make('ProductWebEcommerce')
-                    ->description('Datos sincronizados del producto para la web.')
+                Section::make(__('Product for ecommerce website'))
+                    ->description(__('Product data synchronized for the website.'))
                     ->columns(2)
                     ->collapsible()
                     ->collapsed()
                     ->columnSpanFull()
                     ->components([
-                        IconEntry::make('productWebEcommerce.is_active')
-                            ->label('Habilitado para Web')
+                        IconEntry::make('productWebEcommerce.is_active')->translateLabel()
+                            ->label(__('Enabled for the website'))
                             ->boolean(),
 
-                        TextEntry::make('productWebEcommerce.status')
-                            ->label('Estado')
+                        TextEntry::make('productWebEcommerce.status')->translateLabel()
+                            ->label(__('Status'))
+                            ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
                             ->badge()
                             ->color(fn (?string $state): string => match ($state) {
                                 'active' => 'success',
@@ -135,59 +137,60 @@ class ProductInfolist
                             })
                             ->placeholder('-'),
 
-                        TextEntry::make('productWebEcommerce.link')
-                            ->label('Product link')
+                        TextEntry::make('productWebEcommerce.link')->translateLabel()
+                            ->label(__('Product link'))
                             ->url(fn (?string $state) => $state)
                             ->openUrlInNewTab()
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productWebEcommerce.seo_title')
-                            ->label('Título SEO')
+                        TextEntry::make('productWebEcommerce.seo_title')->translateLabel()
+                            ->label(__('SEO title'))
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productWebEcommerce.seo_description')
-                            ->label('Meta descripción')
+                        TextEntry::make('productWebEcommerce.seo_description')->translateLabel()
+                            ->label(__('Meta description'))
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productWebEcommerce.product_type')
-                            ->label('Product type')
+                        TextEntry::make('productWebEcommerce.product_type')->translateLabel()
+                            ->label(__('Product type'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productWebEcommerce.sale_price')
-                            ->label('Precio oferta')
+                        TextEntry::make('productWebEcommerce.sale_price')->translateLabel()
+                            ->label(__('Offer price'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productWebEcommerce.item_group_id')
-                            ->label('Item group ID')
+                        TextEntry::make('productWebEcommerce.item_group_id')->translateLabel()
+                            ->label(__('Item group ID'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productWebEcommerce.sale_price_start')
-                            ->label('Inicio oferta')
+                        TextEntry::make('productWebEcommerce.sale_price_start')->translateLabel()
+                            ->label(__('Sale start'))
                             ->dateTime()
                             ->placeholder('-'),
 
-                        TextEntry::make('productWebEcommerce.sale_price_end')
-                            ->label('Fin oferta')
+                        TextEntry::make('productWebEcommerce.sale_price_end')->translateLabel()
+                            ->label(__('Sale end'))
                             ->dateTime()
                             ->placeholder('-'),
                     ]),
 
-                Section::make('ProductWebVenta')
-                    ->description('Datos sincronizados del producto para la web.')
+                Section::make(__('Product for sales website'))
+                    ->description(__('Product data synchronized for the website.'))
                     ->columns(2)
                     ->collapsible()
                     ->collapsed()
                     ->columnSpanFull()
                     ->components([
-                        IconEntry::make('productWebVenta.is_active')
-                            ->label('Habilitado para Web')
+                        IconEntry::make('productWebVenta.is_active')->translateLabel()
+                            ->label(__('Enabled for the website'))
                             ->boolean(),
 
-                        TextEntry::make('productWebVenta.status')
-                            ->label('Estado')
+                        TextEntry::make('productWebVenta.status')->translateLabel()
+                            ->label(__('Status'))
+                            ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
                             ->badge()
                             ->color(fn (?string $state): string => match ($state) {
                                 'active' => 'success',
@@ -198,60 +201,61 @@ class ProductInfolist
                             })
                             ->placeholder('-'),
 
-                        TextEntry::make('productWebVenta.link')
-                            ->label('Product link')
+                        TextEntry::make('productWebVenta.link')->translateLabel()
+                            ->label(__('Product link'))
                             ->url(fn (?string $state) => $state)
                             ->openUrlInNewTab()
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productWebVenta.seo_title')
-                            ->label('Título SEO')
+                        TextEntry::make('productWebVenta.seo_title')->translateLabel()
+                            ->label(__('SEO title'))
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productWebVenta.seo_description')
-                            ->label('Meta descripción')
+                        TextEntry::make('productWebVenta.seo_description')->translateLabel()
+                            ->label(__('Meta description'))
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productWebVenta.product_type')
-                            ->label('Product type')
+                        TextEntry::make('productWebVenta.product_type')->translateLabel()
+                            ->label(__('Product type'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productWebVenta.sale_price')
-                            ->label('Precio oferta')
+                        TextEntry::make('productWebVenta.sale_price')->translateLabel()
+                            ->label(__('Offer price'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productWebVenta.item_group_id')
-                            ->label('Item group ID')
+                        TextEntry::make('productWebVenta.item_group_id')->translateLabel()
+                            ->label(__('Item group ID'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productWebVenta.sale_price_start')
-                            ->label('Inicio oferta')
+                        TextEntry::make('productWebVenta.sale_price_start')->translateLabel()
+                            ->label(__('Sale start'))
                             ->dateTime()
                             ->placeholder('-'),
 
-                        TextEntry::make('productWebVenta.sale_price_end')
-                            ->label('Fin oferta')
+                        TextEntry::make('productWebVenta.sale_price_end')->translateLabel()
+                            ->label(__('Sale end'))
                             ->dateTime()
                             ->placeholder('-'),
                     ]),
 
 
-                Section::make('Google Merchant Center')
-                    ->description('Datos sincronizados del producto para Google Shopping.')
+                Section::make(__('Google Merchant Center'))
+                    ->description(__('Product data synchronized for Google Shopping.'))
                     ->columns(2)
                     ->collapsible()
                     ->collapsed()
                     ->columnSpanFull()
                     ->components([
-                        IconEntry::make('productGoogle.is_active')
-                            ->label('Habilitado para Google')
+                        IconEntry::make('productGoogle.is_active')->translateLabel()
+                            ->label(__('Enabled for Google'))
                             ->boolean(),
 
-                        TextEntry::make('productGoogle.status')
-                            ->label('Estado')
+                        TextEntry::make('productGoogle.status')->translateLabel()
+                            ->label(__('Status'))
+                            ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
                             ->badge()
                             ->color(fn (?string $state): string => match ($state) {
                                 'active' => 'success',
@@ -262,100 +266,102 @@ class ProductInfolist
                             })
                             ->placeholder('-'),
 
-                        TextEntry::make('productGoogle.google_id')
-                            ->label('Google ID')
+                        TextEntry::make('productGoogle.google_id')->translateLabel()
+                            ->label(__('Google ID'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productGoogle.last_synced_at')
-                            ->label('Ultima sincronizacion')
+                        TextEntry::make('productGoogle.last_synced_at')->translateLabel()
+                            ->label(__('Last synchronized'))
                             ->dateTime()
                             ->placeholder('-'),
 
-                        TextEntry::make('productGoogle.google_url')
-                            ->label('Google URL')
+                        TextEntry::make('productGoogle.google_url')->translateLabel()
+                            ->label(__('Google URL'))
                             ->url(fn (?string $state) => $state)
                             ->openUrlInNewTab()
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productGoogle.title')
-                            ->label('Titulo Google')
+                        TextEntry::make('productGoogle.title')->translateLabel()
+                            ->label(__('Google title'))
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productGoogle.description')
-                            ->label('Descripcion Google')
+                        TextEntry::make('productGoogle.description')->translateLabel()
+                            ->label(__('Google description'))
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productGoogle.link')
-                            ->label('Product link')
+                        TextEntry::make('productGoogle.link')->translateLabel()
+                            ->label(__('Product link'))
                             ->url(fn (?string $state) => $state)
                             ->openUrlInNewTab()
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productGoogle.price')
-                            ->label('Precio')
+                        TextEntry::make('productGoogle.price')->translateLabel()
+                            ->label(__('Price'))
                             ->money('USD')
                             ->placeholder('-'),
 
-                        TextEntry::make('productGoogle.currency')
-                            ->label('Moneda')
+                        TextEntry::make('productGoogle.currency')->translateLabel()
+                            ->label(__('Currency'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productGoogle.availability')
-                            ->label('Disponibilidad')
+                        TextEntry::make('productGoogle.availability')->translateLabel()
+                            ->label(__('Availability'))
+                            ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
                             ->badge()
                             ->placeholder('-'),
 
-                        TextEntry::make('productGoogle.google_product_category')
-                            ->label('Google product category')
+                        TextEntry::make('productGoogle.google_product_category')->translateLabel()
+                            ->label(__('Google product category'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productGoogle.product_type')
-                            ->label('Product type')
+                        TextEntry::make('productGoogle.product_type')->translateLabel()
+                            ->label(__('Product type'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productGoogle.sale_price')
-                            ->label('Precio oferta')
+                        TextEntry::make('productGoogle.sale_price')->translateLabel()
+                            ->label(__('Offer price'))
                             ->money('USD')
                             ->placeholder('-'),
 
-                        TextEntry::make('productGoogle.item_group_id')
-                            ->label('Item group ID')
+                        TextEntry::make('productGoogle.item_group_id')->translateLabel()
+                            ->label(__('Item group ID'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productGoogle.sale_price_start')
-                            ->label('Inicio oferta')
+                        TextEntry::make('productGoogle.sale_price_start')->translateLabel()
+                            ->label(__('Sale start'))
                             ->dateTime()
                             ->placeholder('-'),
 
-                        TextEntry::make('productGoogle.sale_price_end')
-                            ->label('Fin oferta')
+                        TextEntry::make('productGoogle.sale_price_end')->translateLabel()
+                            ->label(__('Sale end'))
                             ->dateTime()
                             ->placeholder('-'),
 
-                        TextEntry::make('productGoogle.sync_errors')
-                            ->label('Sync errors')
+                        TextEntry::make('productGoogle.sync_errors')->translateLabel()
+                            ->label(__('Sync errors'))
                             ->formatStateUsing(fn ($state) => blank($state) ? '-' : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->columnSpanFull(),
 
                     ]),
 
-                Section::make('MercadoLibre')
-                    ->description('Datos sincronizados del producto para MercadoLibre.')
+                Section::make(__('MercadoLibre'))
+                    ->description(__('Product data synchronized for MercadoLibre.'))
                     ->columns(2)
                     ->collapsible()
                     ->collapsed()
                     ->columnSpanFull()
                     ->components([
-                        IconEntry::make('productMercadolibre.is_active')
-                            ->label('Habilitado para MercadoLibre')
+                        IconEntry::make('productMercadolibre.is_active')->translateLabel()
+                            ->label(__('Enabled for MercadoLibre'))
                             ->boolean(),
 
-                        TextEntry::make('productMercadolibre.status')
-                            ->label('Estado')
+                        TextEntry::make('productMercadolibre.status')->translateLabel()
+                            ->label(__('Status'))
+                            ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
                             ->badge()
                             ->color(fn (?string $state): string => match ($state) {
                                 'active' => 'success',
@@ -367,100 +373,102 @@ class ProductInfolist
                             })
                             ->placeholder('-'),
 
-                        TextEntry::make('productMercadolibre.ml_id')
-                            ->label('MercadoLibre ID')
+                        TextEntry::make('productMercadolibre.ml_id')->translateLabel()
+                            ->label(__('MercadoLibre ID'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMercadolibre.ml_url')
-                            ->label('MercadoLibre URL')
+                        TextEntry::make('productMercadolibre.ml_url')->translateLabel()
+                            ->label(__('MercadoLibre URL'))
                             ->url(fn (?string $state) => $state)
                             ->openUrlInNewTab()
                             ->placeholder('-'),
 
-                        TextEntry::make('productMercadolibre.last_synced_at')
-                            ->label('Ultima sincronizacion')
+                        TextEntry::make('productMercadolibre.last_synced_at')->translateLabel()
+                            ->label(__('Last synchronized'))
                             ->dateTime()
                             ->placeholder('-'),
 
-                        TextEntry::make('productMercadolibre.title')
-                            ->label('Titulo ML')
+                        TextEntry::make('productMercadolibre.title')->translateLabel()
+                            ->label(__('MercadoLibre title'))
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productMercadolibre.description')
-                            ->label('Descripción de MercadoLibre')
+                        TextEntry::make('productMercadolibre.description')->translateLabel()
+                            ->label(__('MercadoLibre description'))
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productMercadolibre.category_id')
-                            ->label('Category ID')
+                        TextEntry::make('productMercadolibre.category_id')->translateLabel()
+                            ->label(__('Category ID'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMercadolibre.price')
-                            ->label('Precio')
+                        TextEntry::make('productMercadolibre.price')->translateLabel()
+                            ->label(__('Price'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMercadolibre.currency_id')
-                            ->label('Moneda')
+                        TextEntry::make('productMercadolibre.currency_id')->translateLabel()
+                            ->label(__('Currency'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMercadolibre.available_quantity')
-                            ->label('Stock disponible')
+                        TextEntry::make('productMercadolibre.available_quantity')->translateLabel()
+                            ->label(__('Stock available'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMercadolibre.buying_mode')
-                            ->label('Buying mode')
+                        TextEntry::make('productMercadolibre.buying_mode')->translateLabel()
+                            ->label(__('Buying mode'))
+                            ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
                             ->badge()
                             ->placeholder('-'),
 
-                        TextEntry::make('productMercadolibre.listing_type_id')
-                            ->label('Listing type ID')
+                        TextEntry::make('productMercadolibre.listing_type_id')->translateLabel()
+                            ->label(__('Listing type ID'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMercadolibre.attributes')
-                            ->label('Attributes')
+                        TextEntry::make('productMercadolibre.attributes')->translateLabel()
+                            ->label(__('Attributes'))
                             ->formatStateUsing(fn ($state) => blank($state) ? '-' : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->columnSpanFull(),
 
-                        TextEntry::make('productMercadolibre.sale_terms')
-                            ->label('Sale terms')
+                        TextEntry::make('productMercadolibre.sale_terms')->translateLabel()
+                            ->label(__('Sale terms'))
                             ->formatStateUsing(fn ($state) => blank($state) ? '-' : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->columnSpanFull(),
 
-                        TextEntry::make('productMercadolibre.shipping')
-                            ->label('Shipping')
+                        TextEntry::make('productMercadolibre.shipping')->translateLabel()
+                            ->label(__('Shipping'))
                             ->formatStateUsing(fn ($state) => blank($state) ? '-' : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->columnSpanFull(),
 
-                        TextEntry::make('productMercadolibre.warranty')
-                            ->label('Garantia')
+                        TextEntry::make('productMercadolibre.warranty')->translateLabel()
+                            ->label(__('Warranty'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMercadolibre.variations')
-                            ->label('Variations')
+                        TextEntry::make('productMercadolibre.variations')->translateLabel()
+                            ->label(__('Variations'))
                             ->formatStateUsing(fn ($state) => blank($state) ? '-' : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->columnSpanFull(),
 
-                        TextEntry::make('productMercadolibre.sync_errors')
-                            ->label('Sync errors')
+                        TextEntry::make('productMercadolibre.sync_errors')->translateLabel()
+                            ->label(__('Sync errors'))
                             ->formatStateUsing(fn ($state) => blank($state) ? '-' : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->columnSpanFull(),
 
                     ]),
 
-                Section::make('ProductMeta')
-                    ->description('Datos sincronizados del producto para Meta.')
+                Section::make(__('Meta product'))
+                    ->description(__('Product data synchronized for Meta.'))
                     ->columns(2)
                     ->collapsible()
                     ->collapsed()
                     ->columnSpanFull()
                     ->components([
-                        IconEntry::make('productMeta.is_active')
-                            ->label('Habilitado para Meta')
+                        IconEntry::make('productMeta.is_active')->translateLabel()
+                            ->label(__('Enabled for Meta'))
                             ->boolean(),
 
-                        TextEntry::make('productMeta.status')
-                            ->label('Estado')
+                        TextEntry::make('productMeta.status')->translateLabel()
+                            ->label(__('Status'))
+                            ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
                             ->badge()
                             ->color(fn (?string $state): string => match ($state) {
                                 'active' => 'success',
@@ -471,106 +479,117 @@ class ProductInfolist
                             })
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.meta_id')
-                            ->label('Meta ID')
+                        TextEntry::make('productMeta.meta_id')->translateLabel()
+                            ->label(__('Meta ID'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.permalink')
-                            ->label('Permalink')
+                        TextEntry::make('productMeta.permalink')->translateLabel()
+                            ->label(__('Permalink'))
                             ->url(fn (?string $state) => $state)
                             ->openUrlInNewTab()
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.last_synced_at')
-                            ->label('Ultima sincronizacion')
+                        TextEntry::make('productMeta.last_synced_at')->translateLabel()
+                            ->label(__('Last synchronized'))
                             ->dateTime()
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.title')
-                            ->label('Titulo Meta')
+                        TextEntry::make('productMeta.title')->translateLabel()
+                            ->label(__('Meta title'))
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productMeta.description')
-                            ->label('Descripcion Meta')
+                        TextEntry::make('productMeta.description')->translateLabel()
+                            ->label(__('Meta description'))
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productMeta.availability')
-                            ->label('Disponibilidad')
+                        TextEntry::make('productMeta.availability')->translateLabel()
+                            ->label(__('Availability'))
+                            ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
                             ->badge()
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.condition')
-                            ->label('Condición')
+                        TextEntry::make('productMeta.condition')->translateLabel()
+                            ->label(__('Condition'))
+                            ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
                             ->badge()
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.price')
-                            ->label('Precio')
+                        TextEntry::make('productMeta.price')->translateLabel()
+                            ->label(__('Price'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.link')
-                            ->label('Product link')
+                        TextEntry::make('productMeta.link')->translateLabel()
+                            ->label(__('Product link'))
                             ->url(fn (?string $state) => $state)
                             ->openUrlInNewTab()
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productMeta.item_group_id')
-                            ->label('Item group ID')
+                        TextEntry::make('productMeta.item_group_id')->translateLabel()
+                            ->label(__('Item group ID'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.color')
-                            ->label('Color')
+                        TextEntry::make('productMeta.color')->translateLabel()
+                            ->label(__('Color'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.size')
-                            ->label('Tamaño')
+                        TextEntry::make('productMeta.size')->translateLabel()
+                            ->label(__('Size'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.google_product_category')
-                            ->label('Google product category')
+                        TextEntry::make('productMeta.google_product_category')->translateLabel()
+                            ->label(__('Google product category'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.product_type')
-                            ->label('Product type')
+                        TextEntry::make('productMeta.product_type')->translateLabel()
+                            ->label(__('Product type'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.sale_price')
-                            ->label('Precio oferta')
+                        TextEntry::make('productMeta.sale_price')->translateLabel()
+                            ->label(__('Offer price'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.sale_price_start')
-                            ->label('Inicio oferta')
+                        TextEntry::make('productMeta.sale_price_start')->translateLabel()
+                            ->label(__('Sale start'))
                             ->dateTime()
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.sale_price_end')
-                            ->label('Fin oferta')
+                        TextEntry::make('productMeta.sale_price_end')->translateLabel()
+                            ->label(__('Sale end'))
                             ->dateTime()
                             ->placeholder('-'),
 
-                        TextEntry::make('productMeta.sync_errors')
-                            ->label('Sync errors')
+                        TextEntry::make('productMeta.sync_errors')->translateLabel()
+                            ->label(__('Sync errors'))
                             ->formatStateUsing(fn ($state) => blank($state) ? '-' : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->columnSpanFull(),
                     ]),
 
-                TextEntry::make('created_at')
-                    ->label('Creado')
+                TextEntry::make('created_at')->translateLabel()
+                    ->label(__('Created'))
                     ->dateTime()
                     ->placeholder('-'),
 
-                TextEntry::make('updated_at')
-                    ->label('Actualizado')
+                TextEntry::make('updated_at')->translateLabel()
+                    ->label(__('Updated'))
                     ->dateTime()
                     ->placeholder('-'),
 
-                TextEntry::make('deleted_at')
-                    ->label('Eliminado')
+                TextEntry::make('deleted_at')->translateLabel()
+                    ->label(__('Deleted'))
                     ->dateTime()
                     ->visible(fn (Product $record): bool => $record->trashed()),
             ]);
+    }
+
+    private static function translateState(?string $state): ?string
+    {
+        if (blank($state)) {
+            return $state;
+        }
+
+        return __(ucfirst(str_replace('_', ' ', $state)));
     }
 }

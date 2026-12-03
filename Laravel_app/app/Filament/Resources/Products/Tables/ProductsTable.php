@@ -26,43 +26,44 @@ class ProductsTable
         return $table
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['images', 'videos']))
             ->columns([
-                TextColumn::make('name')
-                    ->label('Nombre')
+                TextColumn::make('name')->translateLabel()
+                    ->label(__('Name'))
                     ->searchable()
                     ->sortable(),
 
-                TextColumn::make('id')
-                    ->label('ID')
+                TextColumn::make('id')->translateLabel()
+                    ->label(__('ID'))
                     ->searchable()
                     ->sortable(),
                                     
-                TextColumn::make('category.name')
-                    ->label('Categoría')
+                TextColumn::make('category.name')->translateLabel()
+                    ->label(__('Category'))
                     ->sortable()
                     ->searchable(),
 
-                TextColumn::make('sku')
-                    ->label('SKU')
+                TextColumn::make('sku')->translateLabel()
+                    ->label(__('SKU'))
                     ->searchable()
                     ->sortable(),
 
-                TextColumn::make('brand')
-                    ->label('Marca')
+                TextColumn::make('brand')->translateLabel()
+                    ->label(__('Brand'))
                     ->searchable()
                     ->placeholder('-'),
 
-                TextColumn::make('barcode')
-                    ->label('Código barras')
+                TextColumn::make('barcode')->translateLabel()
+                    ->label(__('Barcode'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
-                TextColumn::make('mpn')
-                    ->label('MPN')
+                TextColumn::make('mpn')->translateLabel()
+                    ->label(__('MPN'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
-                TextColumn::make('condition')
-                    ->label('Condición')
+                TextColumn::make('condition')->translateLabel()
+                    ->label(__('Condition'))
+                    ->formatStateUsing(fn (?string $state): ?string => filled($state) ? __(ucfirst(str_replace('_', ' ', $state))) : $state)
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'new'         => 'success',
@@ -70,53 +71,53 @@ class ProductsTable
                         'used'        => 'danger',
                         default       => 'gray',
                     }),
-                ImageColumn::make('imagen')
-                    ->label('Imagen')
+                ImageColumn::make('imagen')->translateLabel()
+                    ->label(__('Image'))
                     ->getStateUsing(fn (Product $record): ?string => $record->images->first()?->url)
                     ->square(),
 
-                IconColumn::make('identifier_exists')
-                    ->label('Identificadores')
+                IconColumn::make('identifier_exists')->translateLabel()
+                    ->label(__('Identifiers'))
                     ->boolean()
                     ->toggleable(isToggledHiddenByDefault: true),
 
-                TextColumn::make('availability_date')
-                    ->label('Disponible desde')
+                TextColumn::make('availability_date')->translateLabel()
+                    ->label(__('Available from'))
                     ->dateTime()
                     ->sortable()
                     ->placeholder('-')
                     ->toggleable(isToggledHiddenByDefault: true),
 
-                TextColumn::make('created_at')
-                    ->label('Creado')
+                TextColumn::make('created_at')->translateLabel()
+                    ->label(__('Created'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
-                TextColumn::make('updated_at')
-                    ->label('Actualizado')
+                TextColumn::make('updated_at')->translateLabel()
+                    ->label(__('Updated'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
-                TextColumn::make('deleted_at')
-                    ->label('Eliminado')
+                TextColumn::make('deleted_at')->translateLabel()
+                    ->label(__('Deleted'))
                     ->dateTime()
                     ->sortable()
                     ->placeholder('-')
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('condition')
-                    ->label('Condición')
+                SelectFilter::make('condition')->translateLabel()
+                    ->label(__('Condition'))
                     ->options([
-                        'new'         => 'Nuevo',
-                        'refurbished' => 'Reacondicionado',
-                        'used'        => 'Usado',
+                        'new'         => __('New'),
+                        'refurbished' => __('Refurbished'),
+                        'used'        => __('Used'),
                     ]),
 
-                SelectFilter::make('category')
-                    ->label('Categoría')
+                SelectFilter::make('category')->translateLabel()
+                    ->label(__('Category'))
                     ->relationship('category', 'name'),
 
                 TrashedFilter::make(),

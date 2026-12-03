@@ -113,7 +113,7 @@ class UserTransactionTest extends TestCase
         $user = User::where('email', 'empleado@example.com')->sole();
         $this->assertNull($user->email_verified_at);
         $this->assertNotNull($user->employee);
-        FilamentNotification::assertNotified('No se pudo enviar el correo de verificación');
+        FilamentNotification::assertNotified('The email verification email could not be sent');
     }
 
     /** El cambio de correo y perfil se confirma antes de enviar la verificación. */

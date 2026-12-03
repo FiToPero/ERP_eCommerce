@@ -7,7 +7,10 @@ use App\Models\Category;
 
 class ChartPieWidget extends ChartWidget
 {
-    protected ?string $heading = 'Categories Pie Widget';
+    public function getHeading(): ?string
+    {
+        return __('Categories Pie Widget');
+    }
     // protected ?string $maxHeight = '300px';
 
     protected function getData(): array
@@ -52,7 +55,7 @@ class ChartPieWidget extends ChartWidget
                 ],
                 'title' => [
                     'display' => true,
-                    'text' => 'Categories Pie Chart',
+                    'text' => __('Categories Pie Chart'),
                 ],
             ],
         ];

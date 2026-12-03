@@ -15,34 +15,34 @@ class StockMovementForm
     {
         return $schema
             ->components([
-                Select::make('product_id')
-                    ->label('Product')
+                Select::make('product_id')->translateLabel()
+                    ->label(__('Product'))
                     ->relationship('product', 'name')
                     ->searchable()
                     ->preload()
                     ->required(),
-                TextInput::make('storage_id')
+                TextInput::make('storage_id')->translateLabel()
                     ->required()
                     ->numeric(),
-                Select::make('direction')
+                Select::make('direction')->translateLabel()
                     ->options(StockMovement::directionOptions())
                     ->required(),
-                Select::make('type')
+                Select::make('type')->translateLabel()
                     ->options(StockMovement::typeOptions())
                     ->required(),
-                TextInput::make('quantity')
+                TextInput::make('quantity')->translateLabel()
                     ->required()
                     ->numeric(),
-                TextInput::make('unit_cost')
+                TextInput::make('unit_cost')->translateLabel()
                     ->numeric()
                     ->prefix('$'),
-                TextInput::make('reference_type'),
-                TextInput::make('reference_id'),
-                DateTimePicker::make('moved_at')
+                TextInput::make('reference_type')->translateLabel(),
+                TextInput::make('reference_id')->translateLabel(),
+                DateTimePicker::make('moved_at')->translateLabel()
                     ->required(),
-                Textarea::make('note')
+                Textarea::make('note')->translateLabel()
                     ->columnSpanFull(),
-                TextInput::make('metadata'),
+                TextInput::make('metadata')->translateLabel(),
             ]);
     }
 }

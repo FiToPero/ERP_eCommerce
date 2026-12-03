@@ -20,23 +20,23 @@ class StoragesTable
     {
         return $table
             ->columns([
-                TextColumn::make('name')
+                TextColumn::make('name')->translateLabel()
                     ->searchable(),
-                TextColumn::make('code')
+                TextColumn::make('code')->translateLabel()
                     ->searchable(),
-                TextColumn::make('location')
+                TextColumn::make('location')->translateLabel()
                     ->searchable(),
-                IconColumn::make('is_active')
+                IconColumn::make('is_active')->translateLabel()
                     ->boolean(),
-                TextColumn::make('created_at')
+                TextColumn::make('created_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
+                TextColumn::make('updated_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('deleted_at')
+                TextColumn::make('deleted_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

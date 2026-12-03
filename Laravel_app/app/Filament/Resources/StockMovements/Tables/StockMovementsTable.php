@@ -19,41 +19,41 @@ class StockMovementsTable
     {
         return $table
             ->columns([
-                TextColumn::make('product.name')
-                    ->label('Product')
+                TextColumn::make('product.name')->translateLabel()
+                    ->label(__('Product'))
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('storage.name')
-                    ->label('Storage')
+                TextColumn::make('storage.name')->translateLabel()
+                    ->label(__('Storage'))
                     ->sortable(),
-                TextColumn::make('direction')
+                TextColumn::make('direction')->translateLabel()
                     ->formatStateUsing(fn (?string $state): string => StockMovement::directionOptions()[$state] ?? (string) $state)
                     ->searchable(),
-                TextColumn::make('type')
+                TextColumn::make('type')->translateLabel()
                     ->formatStateUsing(fn (?string $state): string => StockMovement::typeOptions()[$state] ?? (string) $state)
                     ->searchable(),
-                TextColumn::make('quantity')
+                TextColumn::make('quantity')->translateLabel()
                     ->numeric()
                     ->sortable(),
-                TextColumn::make('unit_cost')
+                TextColumn::make('unit_cost')->translateLabel()
                     ->money()
                     ->sortable(),
-                TextColumn::make('reference_type')
+                TextColumn::make('reference_type')->translateLabel()
                     ->searchable(),
-                TextColumn::make('reference_id')
+                TextColumn::make('reference_id')->translateLabel()
                     ->searchable(),
-                TextColumn::make('moved_at')
+                TextColumn::make('moved_at')->translateLabel()
                     ->dateTime()
                     ->sortable(),
-                TextColumn::make('created_at')
+                TextColumn::make('created_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
+                TextColumn::make('updated_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('deleted_at')
+                TextColumn::make('deleted_at')->translateLabel()
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

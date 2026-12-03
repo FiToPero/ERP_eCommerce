@@ -25,11 +25,24 @@ class ProductResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Catálogo';
-
     protected static ?int $navigationSort = 20;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getModelLabel(): string
+    {
+        return __('Product');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Products');
+    }
+
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('Catalog');
+    }
 
     public static function form(Schema $schema): Schema
     {
