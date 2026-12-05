@@ -2,11 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\Category;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Category>
+ * @extends Factory<Category>
  */
 class CategoryFactory extends Factory
 {
@@ -23,5 +24,10 @@ class CategoryFactory extends Factory
             'slug' => Str::slug($this->faker->unique()->words(3, true)),
             'description' => $this->faker->sentence(),
         ];
+    }
+
+    public function childOf(Category $parent): static
+    {
+        return $this->for($parent, 'parent');
     }
 }

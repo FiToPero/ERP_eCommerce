@@ -4,8 +4,10 @@ namespace App\Filament\Resources\Products\Schemas;
 
 use App\Filament\Forms\Components\ProductImageUpload;
 use App\Filament\Forms\Components\ProductVideoUpload;
+use App\Models\Category;
 use App\Models\ProductImage;
 use App\Models\ProductVideo;
+use App\Services\CategoryHierarchy;
 use App\Services\ProductImageStorage;
 use Closure;
 use Filament\Forms\Components\DateTimePicker;
@@ -19,6 +21,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Exists;
 
 class ProductForm
 {
@@ -29,9 +32,10 @@ class ProductForm
             ->components([
                 Select::make('category_id')->translateLabel()
                     ->label(__('Category'))
-                    ->relationship('category', 'name')
+                    ->options(fn (): array => app(CategoryHierarchy::class)->treeOptions())
+                    ->optionsLimit(fn (): int => max(1, Category::query()->count()))
                     ->searchable()
-                    ->preload()
+                    ->exists(Category::class, 'id', modifyRuleUsing: fn (Exists $rule): Exists => $rule->whereNull('deleted_at'))
                     ->required(),
 
                 TextInput::make('name')->translateLabel()
@@ -164,7 +168,7 @@ class ProductForm
                     ])
                     ->columnSpanFull(),
 
-                Section::make(__('Product for ecommerce website'))
+                Section::make(__('Product for ecommerce website').': ECOMMERCE')
                     ->relationship('productWebEcommerce')
                     ->description(__('Product data synchronized for the website.'))
                     ->columns(2)
@@ -173,7 +177,7 @@ class ProductForm
                     ->columnSpanFull()
                     ->components([
                         Toggle::make('is_active')->translateLabel()
-                            ->label(__('Enabled for ecommerce website'))
+                            ->label(__('Enabled for ecommerce website').': ECOMMERCE')
                             ->default(false)
                             ->columnSpanFull(),
 
@@ -224,7 +228,7 @@ class ProductForm
                             ->label(__('Sale end')),
                     ]),
                 
-                Section::make(__('Product for sales website'))
+                Section::make(__('Product for ecommerce website').': VENTAS')
                     ->relationship('productWebVenta')
                     ->description(__('Product data synchronized for the website.'))
                     ->columns(2)
@@ -233,7 +237,7 @@ class ProductForm
                     ->columnSpanFull()
                     ->components([
                         Toggle::make('is_active')->translateLabel()
-                            ->label(__('Enabled for the sales website'))
+                            ->label(__('Enabled for ecommerce website').': VENTAS')
                             ->default(false)
                             ->columnSpanFull(),
 
@@ -392,16 +396,16 @@ class ProductForm
 
                     ]),
 
-                Section::make(__('MercadoLibre'))
+                Section::make(__('Mercado Libre'))
                     ->relationship('productMercadolibre')
-                    ->description(__('Product data synchronized for MercadoLibre.'))
+                    ->description(__('Product data synchronized for Mercado Libre.'))
                     ->columns(2)
                     ->collapsible()
                     ->collapsed()
                     ->columnSpanFull()
                     ->components([
                         Toggle::make('is_active')->translateLabel()
-                            ->label(__('Enabled for MercadoLibre'))
+                            ->label(__('Enabled for Mercado Libre'))
                             ->default(false)
                             ->columnSpanFull(),
 
@@ -418,11 +422,11 @@ class ProductForm
                             ->required(),
 
                         TextInput::make('ml_id')->translateLabel()
-                            ->label(__('MercadoLibre ID'))
+                            ->label(__('Mercado Libre ID'))
                             ->maxLength(255),
 
                         TextInput::make('ml_url')->translateLabel()
-                            ->label(__('MercadoLibre URL'))
+                            ->label(__('Mercado Libre URL'))
                             ->url()
                             ->maxLength(2000),
 
@@ -430,12 +434,12 @@ class ProductForm
                             ->label(__('Last synchronized')),
 
                         TextInput::make('title')->translateLabel()
-                            ->label(__('MercadoLibre title'))
+                            ->label(__('Mercado Libre title'))
                             ->maxLength(255)
                             ->columnSpanFull(),
 
                         Textarea::make('description')->translateLabel()
-                            ->label(__('MercadoLibre description'))
+                            ->label(__('Mercado Libre description'))
                             ->rows(4)
                             ->columnSpanFull(),
 
@@ -511,7 +515,7 @@ class ProductForm
 
                         Textarea::make('sync_errors')->translateLabel()
                             ->label(__('Sync errors'))
-                            ->helperText(__('JSON array with errors returned by MercadoLibre.'))
+                            ->helperText(__('JSON array with errors returned by Mercado Libre.'))
                             ->rows(4)
                             ->formatStateUsing(fn ($state) => blank($state) ? null : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))
                             ->dehydrateStateUsing(fn ($state) => blank($state) ? null : json_decode($state, true))

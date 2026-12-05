@@ -11,8 +11,10 @@ const selectedProduct = ref(null);
 const categories = ref([]);
 
 onMounted(async () => {
-    const response = await fetch(`${API_URL}/products/index`);
-    products.value = await response.json();
+    const params = new URLSearchParams({ sitio: 'productWebEcommerce' });
+    const productsResponse = await fetch(`${API_URL}/products/index?${params}`, {
+        headers: {'Accept': 'application/json'}});
+    products.value = await productsResponse.json();
 
     const categoryResponse = await fetch(`${API_URL}/categories/index`);
     categories.value = await categoryResponse.json();

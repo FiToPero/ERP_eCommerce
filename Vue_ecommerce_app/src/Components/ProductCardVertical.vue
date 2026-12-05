@@ -53,7 +53,7 @@ const emit = defineEmits(['select']);
           <p class="text-xs font-medium uppercase tracking-[0.18em] text-neutral-500 dark:text-gray-400">Performance</p>
           <a
             href="#"
-            class="mt-1 line-clamp-2 text-base font-semibold leading-6 text-neutral-900 transition-colors hover:text-neutral-700 dark:text-gray-100 dark:hover:text-white"
+            class="mt-1 line-clamp-2 h-12 text-base font-semibold leading-6 text-neutral-900 transition-colors hover:text-neutral-700 dark:text-gray-100 dark:hover:text-white"
           >
             {{ product.name }}
           </a>
@@ -76,9 +76,11 @@ const emit = defineEmits(['select']);
         <a href="#" class="transition-colors hover:text-neutral-900 dark:hover:text-gray-100">123 reviews</a>
       </div>
 
-      <p class="py-3 text-sm font-normal leading-5 text-neutral-700 dark:text-gray-300">
-        {{ product.description }}
-      </p>
+      <div class="py-3">
+        <p class="line-clamp-3 h-15 wrap-break-word text-sm font-normal leading-5 text-neutral-700 dark:text-gray-300">
+          {{ product.description }}
+        </p>
+      </div>
 
       <div class="flex items-end justify-between gap-3 pb-1">
         <div>

@@ -21,10 +21,53 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ProductsTable
 {
+    private const PUBLICATION_CHANNELS = [
+        'productWebEcommerce' => 'Ecom.',
+        'productWebVenta' => 'Ventas',
+        'productGoogle' => 'Google',
+        'productMercadolibre' => 'Meli',
+        'productMeta' => 'Meta',
+    ];
+
     public static function configure(Table $table): Table
     {
+        $publicationColumns = [];
+        $publicationFilters = [];
+
+        foreach (self::PUBLICATION_CHANNELS as $relationship => $label) {
+            $publicationColumns[] = TextColumn::make("{$relationship}_active")
+                ->label(__($label))
+                ->state(fn (Product $record): string => match ($record->{$relationship}?->is_active) {
+                    true => 'enabled',
+                    false => 'disabled',
+                })
+                ->formatStateUsing(fn (string $state): string => match ($state) {
+                    'enabled' => __('Enabled'),
+                    'disabled' => __('Disabled'),
+                })
+                ->badge()
+                ->color(fn (string $state): string => $state === 'enabled' ? 'success' : 'gray')
+                ->toggleable(isToggledHiddenByDefault: true);
+
+            $publicationFilters[] = SelectFilter::make("{$relationship}_active")
+                ->label(__($label))
+                ->options([
+                    'enabled' => __('Enabled'),
+                    'disabled' => __('Disabled'),
+                ])
+                ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
+                    'enabled' => $query->whereHas($relationship, fn (Builder $channel): Builder => $channel->where('is_active', true)),
+                    'disabled' => $query->whereHas($relationship, fn (Builder $channel): Builder => $channel->where('is_active', false)),
+                    default => $query,
+                });
+        }
+
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['images', 'videos']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with([
+                'images',
+                'videos',
+                ...array_keys(self::PUBLICATION_CHANNELS),
+            ]))
             ->columns([
                 TextColumn::make('name')->translateLabel()
                     ->label(__('Name'))
@@ -76,6 +119,8 @@ class ProductsTable
                     ->getStateUsing(fn (Product $record): ?string => $record->images->first()?->url)
                     ->square(),
 
+                ...$publicationColumns,
+
                 IconColumn::make('identifier_exists')->translateLabel()
                     ->label(__('Identifiers'))
                     ->boolean()
@@ -108,6 +153,8 @@ class ProductsTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                ...$publicationFilters,
+
                 SelectFilter::make('condition')->translateLabel()
                     ->label(__('Condition'))
                     ->options([

@@ -2,14 +2,17 @@
 
 namespace App\Models;
 
+use App\Services\CategoryHierarchy;
+use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 class Category extends Model
 {
-    /** @use HasFactory<\Database\Factories\CategoryFactory> */
+    /** @use HasFactory<CategoryFactory> */
     use HasFactory, SoftDeletes {
         SoftDeletes::restore as private restoreCategory;
     }
@@ -23,6 +26,18 @@ class Category extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (Category $category): void {
+            if (! $category->isDirty('parent_id')) {
+                return;
+            }
+
+            $error = app(CategoryHierarchy::class)->parentError($category->parent_id, $category);
+
+            if ($error !== null) {
+                throw ValidationException::withMessages(['parent_id' => $error]);
+            }
+        });
+
         static::deleted(function (Category $category): void {
             if ($category->isForceDeleting()) {
                 return;
