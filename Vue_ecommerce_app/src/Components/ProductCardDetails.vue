@@ -7,7 +7,7 @@ const props = defineProps({
     required: true,
   },
 });
-const emit = defineEmits(['close']);
+const emit = defineEmits(['close', 'add-to-cart']);
 
 const inputId = useId();
 const min = ref(1);
@@ -245,7 +245,8 @@ function handleOnChange(event) {
           </div>
           <button
             type="button"
-            class="grow rounded-xl bg-neutral-900 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
+            @click.stop="emit('add-to-cart', props.product)"
+            class="cursor-pointer grow rounded-xl bg-neutral-900 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
           >
             <span class="inline-flex items-center gap-2">
               <svg

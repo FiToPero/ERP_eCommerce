@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia';
 import { useAuthStore } from '../Stores/useAuthStore';
 import CategoryMenuItem from './CategoryMenuItem.vue';
 import CategoryMenuItemMobile from './CategoryMenuItemMobile.vue';
+import { useCartStore } from '@/Stores/cartStore.js'
 
 const props = defineProps({
   categories: {
@@ -21,6 +22,9 @@ const findNode = (keys, node) => {
     return node.children?.find((child) => child.key === keys[0]) || node;
   }
 };
+
+const cart = useCartStore();
+const { totalItems } = storeToRefs(cart);
 
 const isOpen = ref(false);
 const isDarkMode = ref(false);
@@ -139,7 +143,7 @@ const actionItems = computed(() => {
       ariaLabel: 'Cart',
       role: 'button',
       badge: {
-        content: 2,
+        content: totalItems.value,
         max: 99,
       },
       onClick: () => router.push('/cart'),

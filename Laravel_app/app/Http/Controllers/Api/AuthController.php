@@ -82,6 +82,7 @@ class AuthController extends Controller
             'customer'   => $customer,
             'token'      => $newToken->plainTextToken,
             'token_type' => 'Bearer',
+            'expires_at' => $newToken->accessToken->expires_at,
         ]);
     }
 

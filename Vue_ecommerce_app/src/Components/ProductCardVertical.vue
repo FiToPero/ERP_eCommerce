@@ -8,6 +8,8 @@ const props = defineProps({
   }
 });
 const emit = defineEmits(['select']);
+
+
 </script>
 
 <template>
@@ -31,7 +33,7 @@ const emit = defineEmits(['select']);
       <button
         type="button"
         class="absolute bottom-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-700 shadow-sm ring-1 ring-inset ring-neutral-200 transition-colors hover:bg-neutral-50 hover:text-rose-500 dark:bg-gray-800 dark:text-gray-200 dark:ring-gray-700 dark:hover:bg-gray-700 dark:hover:text-rose-400"
-        aria-label="Add to wishlist"
+        aria-label="Add to cart"
       >
         <svg
           class="h-5 w-5"
@@ -90,11 +92,10 @@ const emit = defineEmits(['select']);
         <span class="rounded-full bg-neutral-900 px-2.5 py-1 text-xs font-semibold text-white dark:bg-gray-100 dark:text-gray-900">-10%</span>
       </div>
 
-      <button
-        type="button"
-        class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-neutral-900 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
+      <div
+        class=" mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-neutral-900 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
       >
-        <svg
+        <!-- <svg
           class="h-4 w-4"
           viewBox="0 0 24 24"
           fill="none"
@@ -107,9 +108,9 @@ const emit = defineEmits(['select']);
           <circle cx="9" cy="20" r="1.25" />
           <circle cx="18" cy="20" r="1.25" />
           <path d="M3 4h2.2a1 1 0 0 1 .98.8l.54 2.7a1 1 0 0 0 .98.8h10.86a1 1 0 0 1 .98 1.2l-1.07 5.1a1 1 0 0 1-.98.8H8.1a1 1 0 0 1-.98-.8L5.1 5.3" />
-        </svg>
-        Add to cart
-      </button>
+        </svg> -->
+        View Product
+      </div>
     </div>
   </article>
 </template>

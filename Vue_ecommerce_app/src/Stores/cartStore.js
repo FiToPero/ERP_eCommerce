@@ -1,8 +1,11 @@
 
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
+import { storeToRefs } from 'pinia';
+import { useAuthStore } from '@/Stores/useAuthStore.js'
 
 const STORAGE_KEY = 'ecommerce_cart'
+const API_URL = import.meta.env.VITE_API_URL
 
 function loadCart() {
     try {
@@ -12,6 +15,9 @@ function loadCart() {
         return []
     }
 }
+    
+const authStore = useAuthStore();
+const { isLoggedIn, token } = storeToRefs(authStore);
 
 export const useCartStore = defineStore('cart', () => {
 
@@ -44,7 +50,7 @@ export const useCartStore = defineStore('cart', () => {
     }
 
     // Agregar producto
-    function addItem(product, quantity = 1) {
+    async function addItem(product, quantity = 1) {
 
         if (quantity < 1) return
 
@@ -62,16 +68,37 @@ export const useCartStore = defineStore('cart', () => {
         } else {
             items.value.push({
                 product_id: product.id,
-                variant_id: product.variant_id ?? null,
                 name: product.name,
                 slug: product.slug,
                 image: product.image,
                 sku: product.sku,
                 unit_price: Number(product.price),
+                discount: 0,
                 quantity,
+                options: product.options ?? null
             })
         }
-
+        ////// Si el usuario está logueado, podríamos sincronizar el carrito con el servidor
+        if (isLoggedIn.value) {
+            const addCartResponse = await fetch(
+                `${API_URL}/products/addCart`,{
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Authorization': `Bearer ${token.value}`
+                    },
+                    body: JSON.stringify({
+                        product_id: product.id,
+                        unit_price: Number(product.price),
+                        discount: 0,
+                        quantity,
+                        options: product.options ?? null
+                    })
+                }
+            )
+            if (addCartResponse.status === 401) authStore.clearToken()
+        }
         openDrawer()
     }
 

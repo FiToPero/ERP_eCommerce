@@ -27,5 +27,9 @@ class ProductController extends Controller
         return response()->json($products);
     }
 
+    public function addCart(Request $request)
+    {
+        return $request->all();
+    }
 
 }

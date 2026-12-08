@@ -3,9 +3,9 @@ import { ref, onMounted } from 'vue';
 import NavbarTopMenu from '@/Components/NavbarTopMenu.vue';
 import { useCartStore } from '@/Stores/cartStore'
 
-import CartItem from '@/Components/CartItem.vue'
-import CartEmpty from '@/Components/CartEmpty.vue'
-import CartSummary from '@/Components/CartSummary.vue'
+import CartItem from '@/Components/Cart/CartItem.vue'
+import CartEmpty from '@/Components/Cart/CartEmpty.vue'
+import CartSummary from '@/Components/Cart/CartSummary.vue'
 
 const cart = useCartStore()
 

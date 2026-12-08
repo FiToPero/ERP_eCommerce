@@ -2,13 +2,23 @@
 import { ref, onMounted } from 'vue';
 import ProductCardVertical from '@/Components/ProductCardVertical.vue';
 import ProductCardDetails from '@/Components/ProductCardDetails.vue';
+import CartDrawer from '@/Components/Cart/CartDrawer.vue';
 import Banner from '@/Components/Banner.vue';
 import NavbarTopMenu from '@/Components/NavbarTopMenu.vue';
+import { useCartStore } from '@/Stores/cartStore.js';
+
 
 const API_URL = import.meta.env.VITE_API_URL
 const products = ref([]);
 const selectedProduct = ref(null);
 const categories = ref([]);
+
+const cartStore = useCartStore();
+const addToCart = (product) => {
+    // Aquí puedes manejar la lógica para agregar el producto al carrito.
+    // Por ejemplo, podrías actualizar un estado global o enviar una solicitud al servidor.
+    cartStore.addItem(product);
+};
 
 onMounted(async () => {
     const params = new URLSearchParams({ sitio: 'productWebEcommerce' });
@@ -67,6 +77,8 @@ onMounted(async () => {
         v-if="selectedProduct"
         :product="selectedProduct"
         @close="selectedProduct = null"
+        @add-to-cart="addToCart"
+
     />
         <!--
             @close="selectedProduct = null"
@@ -86,7 +98,8 @@ onMounted(async () => {
             Esto permite cerrar la ventana de detalles del producto.
         -->
 
-   
+    
+    <CartDrawer />
 </template>
 
 

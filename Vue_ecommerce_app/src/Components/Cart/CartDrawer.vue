@@ -1,6 +1,6 @@
 
 <script setup>
-import { useCartStore } from '@/stores/cartStore'
+import { useCartStore } from '@/Stores/cartStore.js'
 import CartItem from './CartItem.vue'
 import CartEmpty from './CartEmpty.vue'
 import CartSummary from './CartSummary.vue'

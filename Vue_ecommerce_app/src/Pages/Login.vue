@@ -70,7 +70,7 @@ const submit = async () => {
         })
         if (response.ok) {
             const data = await response.json()
-            authStore.setToken(data.token)
+            authStore.setToken(data.token, data.expires_at)
             router.push('/')
         } else {
             const data = await response.json()
