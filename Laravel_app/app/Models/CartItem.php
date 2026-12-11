@@ -2,33 +2,37 @@
 
 namespace App\Models;
 
+use Database\Factories\CartItemFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\Customer;
+use App\Models\Product;
 
 class CartItem extends Model
 {
-    /** @use HasFactory<\Database\Factories\CartItemFactory> */
-    use HasFactory;
+    /** @use HasFactory<CartItemFactory> */
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'cart_id',
+        'customer_id',
         'product_id',
         'quantity',
         'unit_price',
         'discount',
-        'subtotal',
+        'options',
     ];
 
     protected $casts = [
         'quantity' => 'integer',
         'unit_price' => 'decimal:2',
         'discount' => 'decimal:2',
-        'subtotal' => 'decimal:2',
+        'options' => 'array',
     ];
 
-    public function cart()
+    public function customer()
     {
-        return $this->belongsTo(Cart::class);
+        return $this->belongsTo(Customer::class);
     }
 
     public function product()

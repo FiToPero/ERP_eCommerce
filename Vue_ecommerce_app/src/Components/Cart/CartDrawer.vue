@@ -24,14 +24,14 @@ const cart = useCartStore()
                     <aside
                         v-if="cart.isDrawerOpen"
                         @click.stop
-                        class="absolute right-0 top-0 h-full w-full sm:max-w-md bg-white shadow-xl flex flex-col"
+                        class="absolute right-0 top-0 h-full w-full sm:max-w-md bg-white dark:bg-gray-900 dark:text-gray-100 shadow-xl flex flex-col"
                         role="dialog"
                         aria-modal="true"
                         aria-label="Carrito de compras"
                     >
 
                         <!-- Header -->
-                        <div class="flex justify-between items-center p-5 border-b">
+                        <div class="flex justify-between items-center p-5 border-b dark:border-gray-700">
 
                             <h2 class="text-lg font-semibold">
                                 Mi carrito
@@ -42,7 +42,7 @@ const cart = useCartStore()
 
                             <button
                                 @click="cart.closeDrawer()"
-                                class="text-gray-500 hover:text-black text-2xl"
+                                class="text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white text-2xl"
                                 aria-label="Cerrar carrito"
                             >
                                 &times;
@@ -68,7 +68,7 @@ const cart = useCartStore()
                         <!-- Footer -->
                         <div
                             v-if="!cart.isEmpty"
-                            class="border-t p-5"
+                            class="border-t dark:border-gray-700 p-5"
                         >
 
                             <CartSummary :subtotal="cart.subtotal" />
@@ -76,7 +76,7 @@ const cart = useCartStore()
                             <RouterLink
                                 to="/cart"
                                 @click="cart.closeDrawer()"
-                                class="block text-center mt-4 text-sm underline text-gray-600"
+                                class="block text-center mt-4 text-sm underline text-gray-600 dark:text-gray-300"
                             >
                                 Ver carrito completo
                             </RouterLink>

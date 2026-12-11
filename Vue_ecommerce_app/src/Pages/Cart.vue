@@ -2,7 +2,6 @@
 import { ref, onMounted } from 'vue';
 import NavbarTopMenu from '@/Components/NavbarTopMenu.vue';
 import { useCartStore } from '@/Stores/cartStore'
-
 import CartItem from '@/Components/Cart/CartItem.vue'
 import CartEmpty from '@/Components/Cart/CartEmpty.vue'
 import CartSummary from '@/Components/Cart/CartSummary.vue'
@@ -32,20 +31,16 @@ onMounted(async () => {
             Carrito de Compras
         </h2>
 
-        <p class="text-gray-500 mb-8">
+        <p class="text-gray-500 dark:text-gray-400 mb-8">
             Revisá tus productos antes de continuar.
         </p>
 
         <CartEmpty v-if="cart.isEmpty" />
-
-        <div
-            v-else
-            class="grid grid-cols-1 lg:grid-cols-3 gap-8"
-        >
+        <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <section class="lg:col-span-2">
 
-                <div class="border-b pb-3 mb-2">
-                    <span class="font-medium">
+                <div class="border-b border-gray-200 dark:border-gray-700 pb-3 mb-2">
+                    <span class="font-medium text-gray-900 dark:text-gray-100">
                         Productos ({{ cart.totalItems }})
                     </span>
                 </div>
@@ -62,14 +57,14 @@ onMounted(async () => {
 
                     <RouterLink
                         to="/"
-                        class="text-sm underline text-gray-600"
+                        class="text-sm underline text-gray-600 dark:text-gray-300"
                     >
                         Seguir comprando
                     </RouterLink>
                     <button
                         type="button"
                         @click="cart.clearCart()"
-                        class="text-sm text-red-600 hover:text-red-800"
+                        class="text-sm text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 cursor-pointer"
                     >
                         Vaciar carrito
                     </button>

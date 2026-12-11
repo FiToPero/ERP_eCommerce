@@ -25,13 +25,13 @@ function increase() {
 </script>
 
 <template>
-    <div class="inline-flex items-center border border-gray-300 rounded-lg">
+    <div class="inline-flex items-center border border-gray-300 dark:border-gray-600 rounded-lg dark:text-gray-100">
 
         <button
             type="button"
             @click="decrease"
             :disabled="modelValue <= min"
-            class="px-3 py-2 hover:bg-gray-100 disabled:opacity-40"
+            class="px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40"
         >
             −
         </button>
@@ -43,7 +43,7 @@ function increase() {
         <button
             type="button"
             @click="increase"
-            class="px-3 py-2 hover:bg-gray-100"
+            class="px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700"
         >
             +
         </button>

@@ -14,7 +14,6 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->foreignId('customer_id')->constrained('customers')->restrictOnDelete();
-            $table->foreignId('cart_id')->nullable()->constrained('carts')->nullOnDelete();
             $table->string('order_number', 50)->unique();
             // Estados independientes
             $table->enum('status', ['pending', 'confirmed', 'processing', 'ready_to_ship', 'shipped', 'cancelled', 'returned', 'delivered', 'refunded'])->default('pending');
@@ -53,18 +52,11 @@ return new class extends Migration
             $table->timestamp('delivered_at')->nullable();
             $table->timestamp('refunded_at')->nullable();
             $table->timestamps();
+            // Indexes
             $table->index(['customer_id', 'status']);
             $table->index(['payment_status']);
             $table->index(['shipping_status']);
             $table->index(['pending_at']);
-            // $table->index(['confirmed_at']);
-            // $table->index(['processing_at']);
-            // $table->index(['ready_to_ship_at']);
-            // $table->index(['shipped_at']);
-            // $table->index(['returned_at']);
-            // $table->index(['delivered_at']);
-            // $table->index(['cancelled_at']);
-            // $table->index(['refunded_at']);
         });
     }
 

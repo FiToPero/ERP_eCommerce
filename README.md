@@ -322,6 +322,17 @@ un cliente sin verificar, el botón **Reenviar correo de verificación** utiliza
 el correo guardado; guarda primero cualquier cambio. Si falla el envío, el
 cliente permanece sin verificar y el panel informa del error.
 
+## Sincronización del carrito de la tienda
+
+Al iniciar sesión, los productos del carrito de invitado prevalecen sobre los
+del servidor con el mismo `product_id`; los demás productos del servidor se
+conservan. Las sincronizaciones pendientes se guardan en el navegador asociadas
+al cliente y pueden reintentarse si falla la conexión. El modo `replace` de
+`products/addCart` reemplaza la cantidad; sin ese modo se sigue sumando.
+
+El carrito local anterior a esta función no identifica a su propietario: al
+actualizar, se interpreta como carrito de invitado solo si no hay sesión activa.
+
 ## Restablecimiento de contraseña de clientes
 
 En la edición de un cliente, **Enviar enlace para restablecer contraseña**

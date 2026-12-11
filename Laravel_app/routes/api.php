@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CartController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -24,8 +25,12 @@ Route::prefix('auth')->group(function () {
 // Protected routes (require Sanctum token)
 Route::middleware('auth:api')->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout']);
-    Route::get('auth/me',      [AuthController::class, 'me']);
-    Route::post('products/addCart', [ProductController::class, 'addCart']);
+    Route::get('auth/me',      [AuthController::class, 'me']);  ///////////////   delete next
+    Route::get('products/cart', [CartController::class, 'index']);
+    Route::post('products/addCart', [CartController::class, 'addCart']);
+    Route::post('products/updateCartQuantity', [CartController::class, 'updateQuantity']);
+    Route::post('products/deleteCartItem', [CartController::class, 'deleteItem']);
+    Route::post('products/clearCart', [CartController::class, 'clearCart']);
 
 });
 

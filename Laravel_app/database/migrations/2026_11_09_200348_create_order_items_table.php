@@ -16,6 +16,8 @@ return new class extends Migration
             $table->foreignId('order_id')->constrained('orders')->cascadeOnDelete();
             // Puede quedar NULL si el producto se elimina
             $table->foreignId('product_id')->nullable()->constrained('products')->nullOnDelete();
+            $table->foreignId('cart_items_id')->nullable()->constrained('cart_items')->nullOnDelete();
+
 
             // Fotografía del producto
             $table->string('product_name', 255);

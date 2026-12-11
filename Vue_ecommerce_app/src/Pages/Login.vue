@@ -6,6 +6,7 @@ import ButtonColor from '../Components/ButtonColor.vue'
 import Checkbox from '../Components/Checkbox.vue'
 import CardMobile from '../Components/CardMobile.vue'
 import { useAuthStore } from '../Stores/useAuthStore'
+import { useCartStore } from '../Stores/cartStore'
 // Mensage de Verificación
 import { useRoute } from 'vue-router'
 const route = useRoute()
@@ -13,6 +14,7 @@ const verifiedMessage = route.query.verified === '1' ? 'Email verified. You can 
 
 const router = useRouter()
 const authStore = useAuthStore()
+const cartStore = useCartStore()
 
 const form = reactive({
     email: '',
@@ -71,14 +73,17 @@ const submit = async () => {
         if (response.ok) {
             const data = await response.json()
             authStore.setToken(data.token, data.expires_at)
-            router.push('/')
+            await cartStore.syncCartAfterLogin(data.customer.id)
+            await router.push('/')
         } else {
             const data = await response.json()
             emailError.value = data.errors?.email?.[0] ?? ''
             passwordError.value = data.errors?.password?.[0] ?? (data.message ?? '')
         }
     } catch (e) {
-        passwordError.value = 'Connection error'
+        passwordError.value = authStore.isLoggedIn
+            ? 'Login successful, but the cart could not be synchronized.'
+            : 'Connection error'
     } finally {
         processing.value = false
     }

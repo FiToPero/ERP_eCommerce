@@ -2,7 +2,7 @@
 <template>
     <div class="flex flex-col items-center justify-center py-16 text-center">
 
-        <div class="bg-gray-100 rounded-full p-6 mb-5">
+        <div class="bg-gray-100 dark:bg-gray-800 rounded-full p-6 mb-5">
             <svg
                 class="w-12 h-12 text-gray-400"
                 fill="none"
@@ -18,17 +18,17 @@
             </svg>
         </div>
 
-        <h2 class="text-xl font-semibold text-gray-900">
+        <h2 class="text-xl font-semibold text-gray-900 dark:text-gray-100">
             Tu carrito está vacío
         </h2>
 
-        <p class="text-gray-500 mt-2">
+        <p class="text-gray-500 dark:text-gray-400 mt-2">
             Todavía no agregaste productos a tu carrito.
         </p>
 
         <RouterLink
             to="/"
-            class="mt-6 px-6 py-3 bg-black text-white rounded-lg hover:bg-gray-800"
+            class="mt-6 px-6 py-3 bg-black text-white rounded-lg hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
         >
             Seguir comprando
         </RouterLink>

@@ -14,10 +14,13 @@ const selectedProduct = ref(null);
 const categories = ref([]);
 
 const cartStore = useCartStore();
-const addToCart = (product) => {
-    // Aquí puedes manejar la lógica para agregar el producto al carrito.
-    // Por ejemplo, podrías actualizar un estado global o enviar una solicitud al servidor.
-    cartStore.addItem(product);
+const addToCart = async (product, quantity) => {
+    try {
+        await cartStore.addItem(product, quantity);
+    } catch (error) {
+        console.error('Error al guardar el carrito:', error);
+        alert('El producto se agregó al carrito local, pero no se pudo guardar en el servidor.');
+    }
 };
 
 onMounted(async () => {

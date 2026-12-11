@@ -1,8 +1,8 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Validation\Rule;
 
+use Illuminate\Validation\Rule;
 use App\Models\Product;
 use Illuminate\Http\Request;
 
@@ -26,10 +26,4 @@ class ProductController extends Controller
 
         return response()->json($products);
     }
-
-    public function addCart(Request $request)
-    {
-        return $request->all();
-    }
-
 }

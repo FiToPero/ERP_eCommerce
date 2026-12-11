@@ -245,7 +245,7 @@ function handleOnChange(event) {
           </div>
           <button
             type="button"
-            @click.stop="emit('add-to-cart', props.product)"
+            @click.stop="emit('add-to-cart', props.product, count)"
             class="cursor-pointer grow rounded-xl bg-neutral-900 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
           >
             <span class="inline-flex items-center gap-2">
