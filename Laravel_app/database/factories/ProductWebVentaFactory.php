@@ -26,10 +26,9 @@ class ProductWebVentaFactory extends Factory
         return [
             'product_id'             => Product::factory(),
             'is_active'              => false,
-            'status'                 => $this->faker->randomElement(['draft', 'pending', 'active', 'disapproved']),
             'link'                   => $this->faker->optional()->url(),
-            'product_type'           => $this->faker->optional()->words(3, true),
             'sale_price'             => $this->faker->optional()->randomFloat(2, 1, 9999),
+            'offer_price'             => $this->faker->optional()->randomFloat(2, 1, 9999),
             'sale_price_start'       => $saleStart,
             'sale_price_end'         => $saleEnd,
             'item_group_id'          => $this->faker->optional()->bothify('GRP-####'),
@@ -42,8 +41,7 @@ class ProductWebVentaFactory extends Factory
     public function active(): static
     {
         return $this->state([
-            'is_active' => true,
-            'status'    => 'active',
+            'is_active' => true
         ]);
     }
 
@@ -53,8 +51,7 @@ class ProductWebVentaFactory extends Factory
     public function draft(): static
     {
         return $this->state([
-            'is_active' => false,
-            'status'    => 'draft',
+            'is_active' => false
         ]);
     }
 
@@ -69,6 +66,7 @@ class ProductWebVentaFactory extends Factory
 
             return [
                 'sale_price'       => $this->faker->randomFloat(2, 1, 999),
+                'offer_price'       => $this->faker->randomFloat(2, 1, 999),
                 'sale_price_start' => $start,
                 'sale_price_end'   => $end,
             ];

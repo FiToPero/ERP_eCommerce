@@ -34,7 +34,7 @@ return new class extends Migration
             $table->enum('product_weight_unit', ['kg', 'lb', 'g', 'oz'])->default('kg');
 
             // ─── Especificaciones / Highlights (JSON estructurado) ───────────
-            $table->json('product_details')->nullable();            // array de {section, attribute_name, attribute_value}
+            $table->json('specifications')->nullable();            // array de {section, attribute_name, attribute_value}
             $table->json('product_highlights')->nullable();         // array de strings (hasta 100)
 
             // Labels personalizados para campañas
@@ -42,7 +42,6 @@ return new class extends Migration
             $table->string('custom_label_1')->nullable();
             $table->string('custom_label_2')->nullable();
             $table->string('custom_label_3')->nullable();
-            $table->string('custom_label_4')->nullable();
 
             // Flags
             $table->boolean('is_adult')->default(false)->comment('Producto para adultos');

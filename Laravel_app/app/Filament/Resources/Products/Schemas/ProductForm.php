@@ -103,6 +103,147 @@ class ProductForm
                     ->label(__('Availability date'))
                     ->helperText(__('When the product is pre-order, this field is required.')),
 
+                Section::make(__('Product Details'))
+                    ->relationship('productDetail')
+                    ->columns(2)
+                    ->collapsible()
+                    ->collapsed()
+                    ->columnSpanFull()
+                    ->components([
+                        TextInput::make('color')->translateLabel()
+                            ->label(__('Color'))
+                            ->maxLength(100),
+
+                        TextInput::make('size')->translateLabel()
+                            ->label(__('Size'))
+                            ->maxLength(100),
+
+                        Select::make('size_type')->translateLabel()
+                            ->label(__('Size Type'))
+                            ->options([
+                                'regular' => __('Regular'),
+                                'petite' => __('Petite'),
+                                'maternity' => __('Maternity'),
+                                'big' => __('Big'),
+                                'tall' => __('Tall'),
+                                'plus' => __('Plus'),
+                            ]),
+
+                        Select::make('size_system')->translateLabel()
+                            ->label(__('Size System'))
+                            ->options([
+                                'US' => __('US'),
+                                'UK' => __('UK'),
+                                'EU' => __('EU'),
+                                'DE' => __('DE'),
+                                'FR' => __('FR'),
+                                'JP' => __('JP'),
+                                'CN' => __('CN'),
+                                'IT' => __('IT'),
+                                'BR' => __('BR'),
+                                'MEX' => __('MEX'),
+                                'AU' => __('AU'),
+                            ]),
+
+                        TextInput::make('material')->translateLabel()
+                            ->label(__('Material'))
+                            ->maxLength(200),
+
+                        TextInput::make('pattern')->translateLabel()
+                            ->label(__('Pattern'))
+                            ->maxLength(100),
+
+                        Select::make('gender')->translateLabel()
+                            ->label(__('Gender'))
+                            ->options([
+                                'male' => __('Male'),
+                                'female' => __('Female'),
+                                'unisex' => __('Unisex'),
+                            ]),
+
+                        Select::make('age_group')->translateLabel()
+                            ->label(__('Age Group'))
+                            ->options([
+                                'newborn' => __('Newborn'),
+                                'infant' => __('Infant'),
+                                'toddler' => __('Toddler'),
+                                'kids' => __('Kids'),
+                                'adult' => __('Adult'),
+                            ]),
+
+                        TextInput::make('product_length')->translateLabel()
+                            ->label(__('Product length'))
+                            ->numeric()
+                            ->minValue(0)
+                            ->maxValue(999999.99)
+                            ->step(0.01)
+                            ->rule('decimal:0,2'),
+
+                        TextInput::make('product_width')->translateLabel()
+                            ->label(__('Product width'))
+                            ->numeric()
+                            ->minValue(0)
+                            ->maxValue(999999.99)
+                            ->step(0.01)
+                            ->rule('decimal:0,2'),
+
+                        TextInput::make('product_height')->translateLabel()
+                            ->label(__('Product height'))
+                            ->numeric()
+                            ->minValue(0)
+                            ->maxValue(999999.99)
+                            ->step(0.01)
+                            ->rule('decimal:0,2'),
+
+                        TextInput::make('product_weight')->translateLabel()
+                            ->label(__('Product weight'))
+                            ->numeric()
+                            ->minValue(0)
+                            ->maxValue(999999.99)
+                            ->step(0.01)
+                            ->rule('decimal:0,2'),
+
+                        Select::make('product_dimension_unit')->translateLabel()
+                            ->label(__('Dimension unit'))
+                            ->options(['cm' => 'cm', 'in' => 'in'])
+                            ->default('cm'),
+
+                        Select::make('product_weight_unit')->translateLabel()
+                            ->label(__('Weight unit'))
+                            ->options(['kg' => 'kg', 'lb' => 'lb', 'g' => 'g', 'oz' => 'oz'])
+                            ->default('kg'),
+
+                        self::jsonArrayField('specifications', __('Specifications'))
+                            ->helperText(__('JSON array of objects with section, attribute_name and attribute_value.')),
+
+                        self::jsonArrayField('product_highlights', __('Product highlights'), highlights: true)
+                            ->helperText(__('JSON array of up to 100 text highlights.')),
+   
+                        TextInput::make('custom_label_0')->translateLabel()
+                            ->label(__('Custom label 0'))
+                            ->maxLength(255),
+
+                        TextInput::make('custom_label_1')->translateLabel()
+                            ->label(__('Custom label 1'))
+                            ->maxLength(255),
+
+                        TextInput::make('custom_label_2')->translateLabel()
+                            ->label(__('Custom label 2'))
+                            ->maxLength(255),
+
+                        TextInput::make('custom_label_3')->translateLabel()
+                            ->label(__('Custom label 3'))
+                            ->maxLength(255),
+
+                        Toggle::make('is_adult')->translateLabel()
+                            ->label(__('Adult product'))
+                            ->default(false),
+
+                        Toggle::make('is_bundle')->translateLabel()
+                            ->label(__('Bundle'))
+                            ->default(false),
+                    ]),
+
                 Repeater::make('images')->translateLabel()
                     ->label(__('Product images'))
                     ->helperText(__('Main image is the first one. Drag to change the order.'))
@@ -181,17 +322,6 @@ class ProductForm
                             ->default(false)
                             ->columnSpanFull(),
 
-                        Select::make('status')->translateLabel()
-                            ->label(__('Status'))
-                            ->options([
-                                'draft' => __('Draft'),
-                                'pending' => __('Pending'),
-                                'active' => __('Active'),
-                                'disapproved' => __('Disapproved'),
-                            ])
-                            ->default('draft')
-                            ->required(),
-
                         TextInput::make('link')->translateLabel()
                             ->label(__('Product link'))
                             ->url()
@@ -208,11 +338,13 @@ class ProductForm
                             ->rows(3)
                             ->columnSpanFull(),
 
-                        TextInput::make('product_type')->translateLabel()
-                            ->label(__('Product type'))
-                            ->maxLength(750),
 
                         TextInput::make('sale_price')->translateLabel()
+                            ->label(__('Sale price'))
+                            ->numeric()
+                            ->prefix('$'),
+                        
+                        TextInput::make('offer_price')->translateLabel()
                             ->label(__('Offer price'))
                             ->numeric()
                             ->prefix('$'),
@@ -241,17 +373,6 @@ class ProductForm
                             ->default(false)
                             ->columnSpanFull(),
 
-                        Select::make('status')->translateLabel()
-                            ->label(__('Status'))
-                            ->options([
-                                'draft' => __('Draft'),
-                                'pending' => __('Pending'),
-                                'active' => __('Active'),
-                                'disapproved' => __('Disapproved'),
-                            ])
-                            ->default('draft')
-                            ->required(),
-
                         TextInput::make('link')->translateLabel()
                             ->label(__('Product link'))
                             ->url()
@@ -268,11 +389,12 @@ class ProductForm
                             ->rows(3)
                             ->columnSpanFull(),
 
-                        TextInput::make('product_type')->translateLabel()
-                            ->label(__('Product type'))
-                            ->maxLength(750),
-
                         TextInput::make('sale_price')->translateLabel()
+                            ->label(__('Sale price'))
+                            ->numeric()
+                            ->prefix('$'),
+
+                        TextInput::make('offer_price')->translateLabel()
                             ->label(__('Offer price'))
                             ->numeric()
                             ->prefix('$'),
@@ -638,6 +760,62 @@ class ProductForm
                             ->columnSpanFull(),
                     ]),
             ]);
+    }
+
+    private static function jsonArrayField(string $name, string $label, bool $highlights = false): Textarea
+    {
+        return Textarea::make($name)
+            ->label($label)
+            ->rows(6)
+            ->formatStateUsing(fn (?array $state): ?string => $state === null
+                ? null
+                : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR))
+            ->dehydrateStateUsing(fn (?string $state): ?array => blank($state)
+                ? null
+                : json_decode($state, true, flags: JSON_THROW_ON_ERROR))
+            ->json()
+            ->rules([
+                fn (): Closure => function (string $attribute, mixed $value, Closure $fail) use ($highlights): void {
+                    if (! is_string($value) || blank($value)) {
+                        return;
+                    }
+
+                    $items = json_decode($value);
+                    if (json_last_error() !== JSON_ERROR_NONE) {
+                        return;
+                    }
+
+                    if (! is_array($items)) {
+                        $fail(__('The JSON value must be an array.'));
+
+                        return;
+                    }
+
+                    if ($highlights) {
+                        if (count($items) > 100 || collect($items)->contains(fn ($item): bool => ! is_string($item) || blank($item))) {
+                            $fail(__('Highlights must contain at most 100 non-empty strings.'));
+                        }
+
+                        return;
+                    }
+
+                    foreach ($items as $item) {
+                        if (
+                            ! is_object($item)
+                            || ! is_string($item->attribute_name ?? null)
+                            || blank($item->attribute_name)
+                            || ! is_string($item->attribute_value ?? null)
+                            || blank($item->attribute_value)
+                            || (isset($item->section) && ! is_string($item->section))
+                        ) {
+                            $fail(__('Each specification must have an attribute name and value, and an optional text section.'));
+
+                            return;
+                        }
+                    }
+                },
+            ])
+            ->columnSpanFull();
     }
 
     private static function filenameDescription(string $relationship, string $kind): TextInput

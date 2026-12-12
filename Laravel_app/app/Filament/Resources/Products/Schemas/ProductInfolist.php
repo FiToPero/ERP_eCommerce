@@ -73,6 +73,112 @@ class ProductInfolist
                     ->dateTime()
                     ->placeholder('-'),
 
+                Section::make(__('Product Details'))
+                    ->columns(2)
+                    ->collapsible()
+                    ->collapsed()
+                    ->columnSpanFull()
+                    ->components([
+                        TextEntry::make('productDetail.color')->translateLabel()
+                            ->label(__('Color'))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.size')->translateLabel()
+                            ->label(__('Size'))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.size_type')->translateLabel()
+                            ->label(__('Size Type'))
+                            ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.size_system')->translateLabel()
+                            ->label(__('Size System'))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.material')->translateLabel()
+                            ->label(__('Material'))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.pattern')->translateLabel()
+                            ->label(__('Pattern'))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.gender')->translateLabel()
+                            ->label(__('Gender'))
+                            ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.age_group')->translateLabel()
+                            ->label(__('Age Group'))
+                            ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.product_length')->translateLabel()
+                            ->label(__('Product length'))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.product_width')->translateLabel()
+                            ->label(__('Product width'))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.product_height')->translateLabel()
+                            ->label(__('Product height'))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.product_weight')->translateLabel()
+                            ->label(__('Product weight'))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.product_dimension_unit')->translateLabel()
+                            ->label(__('Dimension unit'))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.product_weight_unit')->translateLabel()
+                            ->label(__('Weight unit'))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.specifications')->translateLabel()
+                            ->label(__('Specifications'))
+                            ->getStateUsing(fn (Product $record): ?string => self::formatJson($record->productDetail?->specifications))
+                            ->placeholder('-')
+                            ->extraAttributes(['style' => 'white-space: pre-wrap'])
+                            ->columnSpanFull(),
+
+                        TextEntry::make('productDetail.product_highlights')->translateLabel()
+                            ->label(__('Product highlights'))
+                            ->getStateUsing(fn (Product $record): ?string => self::formatJson($record->productDetail?->product_highlights))
+                            ->placeholder('-')
+                            ->extraAttributes(['style' => 'white-space: pre-wrap'])
+                            ->columnSpanFull(),
+
+                        TextEntry::make('productDetail.custom_label_0')->translateLabel()
+                            ->label(__('Custom label 0'))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.custom_label_1')->translateLabel()
+                            ->label(__('Custom label 1'))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.custom_label_2')->translateLabel()
+                            ->label(__('Custom label 2'))
+                            ->placeholder('-'),
+
+                        TextEntry::make('productDetail.custom_label_3')->translateLabel()
+                            ->label(__('Custom label 3'))
+                            ->placeholder('-'),
+
+                        IconEntry::make('productDetail.is_adult')->translateLabel()
+                            ->label(__('Adult product'))
+                            ->boolean()
+                            ->placeholder('-'),
+
+                        IconEntry::make('productDetail.is_bundle')->translateLabel()
+                            ->label(__('Bundle'))
+                            ->boolean()
+                            ->placeholder('-'),
+                    ]),
+
                 RepeatableEntry::make('images')->translateLabel()
                     ->label(__('Image data'))
                     ->getStateUsing(fn (Product $record) => $record->images)
@@ -113,7 +219,7 @@ class ProductInfolist
                     ])
                     ->columnSpanFull(),
 
-                Section::make(__('Product for ecommerce website'))
+                Section::make(__('Product for ecommerce website').': ECOMMERCE')
                     ->description(__('Product data synchronized for the website.'))
                     ->columns(2)
                     ->collapsible()
@@ -121,21 +227,8 @@ class ProductInfolist
                     ->columnSpanFull()
                     ->components([
                         IconEntry::make('productWebEcommerce.is_active')->translateLabel()
-                            ->label(__('Enabled for the website'))
+                            ->label(__('Enabled for ecommerce website').': ECOMMERCE')
                             ->boolean(),
-
-                        TextEntry::make('productWebEcommerce.status')->translateLabel()
-                            ->label(__('Status'))
-                            ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
-                            ->badge()
-                            ->color(fn (?string $state): string => match ($state) {
-                                'active' => 'success',
-                                'pending' => 'warning',
-                                'disapproved' => 'danger',
-                                'draft' => 'gray',
-                                default => 'gray',
-                            })
-                            ->placeholder('-'),
 
                         TextEntry::make('productWebEcommerce.link')->translateLabel()
                             ->label(__('Product link'))
@@ -154,11 +247,11 @@ class ProductInfolist
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productWebEcommerce.product_type')->translateLabel()
-                            ->label(__('Product type'))
+                        TextEntry::make('productWebEcommerce.sale_price')->translateLabel()
+                            ->label(__('Sale price'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productWebEcommerce.sale_price')->translateLabel()
+                        TextEntry::make('productWebEcommerce.offer_price')->translateLabel()
                             ->label(__('Offer price'))
                             ->placeholder('-'),
 
@@ -177,7 +270,7 @@ class ProductInfolist
                             ->placeholder('-'),
                     ]),
 
-                Section::make(__('Product for sales website'))
+                Section::make(__('Product for ecommerce website').': VENTAS')
                     ->description(__('Product data synchronized for the website.'))
                     ->columns(2)
                     ->collapsible()
@@ -185,21 +278,8 @@ class ProductInfolist
                     ->columnSpanFull()
                     ->components([
                         IconEntry::make('productWebVenta.is_active')->translateLabel()
-                            ->label(__('Enabled for the website'))
+                            ->label(__('Enabled for ecommerce website').': VENTAS')
                             ->boolean(),
-
-                        TextEntry::make('productWebVenta.status')->translateLabel()
-                            ->label(__('Status'))
-                            ->formatStateUsing(fn (?string $state): ?string => self::translateState($state))
-                            ->badge()
-                            ->color(fn (?string $state): string => match ($state) {
-                                'active' => 'success',
-                                'pending' => 'warning',
-                                'disapproved' => 'danger',
-                                'draft' => 'gray',
-                                default => 'gray',
-                            })
-                            ->placeholder('-'),
 
                         TextEntry::make('productWebVenta.link')->translateLabel()
                             ->label(__('Product link'))
@@ -218,11 +298,11 @@ class ProductInfolist
                             ->placeholder('-')
                             ->columnSpanFull(),
 
-                        TextEntry::make('productWebVenta.product_type')->translateLabel()
-                            ->label(__('Product type'))
+                        TextEntry::make('productWebVenta.sale_price')->translateLabel()
+                            ->label(__('Sale price'))
                             ->placeholder('-'),
 
-                        TextEntry::make('productWebVenta.sale_price')->translateLabel()
+                        TextEntry::make('productWebVenta.offer_price')->translateLabel()
                             ->label(__('Offer price'))
                             ->placeholder('-'),
 
@@ -582,6 +662,13 @@ class ProductInfolist
                     ->dateTime()
                     ->visible(fn (Product $record): bool => $record->trashed()),
             ]);
+    }
+
+    private static function formatJson(?array $state): ?string
+    {
+        return $state === null
+            ? null
+            : json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     }
 
     private static function translateState(?string $state): ?string

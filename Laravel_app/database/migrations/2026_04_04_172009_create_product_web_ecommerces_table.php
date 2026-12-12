@@ -18,18 +18,14 @@ return new class extends Migration
             // Estado de sincronización
             $table->boolean('is_active')->default(false)
                 ->comment('Indica si el producto está habilitado para enviarse a la web');
-            $table->enum('status', ['draft', 'pending', 'active', 'disapproved'])->default('draft')
-                ->comment('Estado interno: draft, pending, active, disapproved');
 
             // REQUIRED
             $table->string('link', 2000)->nullable()
                 ->comment('URL de la pagina del producto en tu tienda (REQUIRED)');
             $table->string('seo_title')->nullable();
             $table->text('seo_description')->nullable();
-            $table->string('product_type', 750)->nullable()
-                ->comment('Categoría propia del comercio. NOTA: deberia crearce automaticamente de categories (RECOMMENDED)');
-            $table->decimal('sale_price', 12, 2)->nullable()
-                ->comment('Precio en oferta (RECOMMENDED)');
+            $table->decimal('sale_price', 12, 2)->nullable();
+            $table->decimal('offer_price', 12, 2)->nullable();
             $table->timestamp('sale_price_start')->nullable()
                 ->comment('Inicio de oferta');
             $table->timestamp('sale_price_end')->nullable()
@@ -40,7 +36,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index('status');
             $table->index('is_active');
         });
     }

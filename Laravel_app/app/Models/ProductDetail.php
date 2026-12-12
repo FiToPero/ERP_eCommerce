@@ -33,7 +33,7 @@ class ProductDetail extends Model
         'product_weight_unit',
 
         // Especificaciones / Highlights
-        'product_details',
+        'specifications',
         'product_highlights',
 
         // Labels personalizados
@@ -49,7 +49,7 @@ class ProductDetail extends Model
     ];
 
     protected $casts = [
-        'product_details'    => 'array',
+        'specifications'     => 'array',
         'product_highlights' => 'array',
         'is_adult'           => 'boolean',
         'is_bundle'          => 'boolean',

@@ -42,7 +42,7 @@ class ProductDetailFactory extends Factory
             'product_weight_unit'    => $weightUnit,
 
             // ─── Especificaciones / Highlights ───────────────────────────────
-            'product_details' => $this->faker->optional(0.7)->passthrough(
+            'specifications' => $this->faker->optional(0.7)->passthrough(
                 collect(range(1, $this->faker->numberBetween(2, 6)))->map(fn () => [
                     'section'          => $this->faker->randomElement(['Technical', 'Physical', 'Material', 'Warranty']),
                     'attribute_name'   => $this->faker->word(),
@@ -60,7 +60,6 @@ class ProductDetailFactory extends Factory
             'custom_label_1' => $this->faker->optional(0.3)->word(),
             'custom_label_2' => $this->faker->optional(0.3)->word(),
             'custom_label_3' => $this->faker->optional(0.2)->word(),
-            'custom_label_4' => $this->faker->optional(0.2)->word(),
 
             // ─── Flags ────────────────────────────────────────────────────────
             'is_adult'  => $this->faker->boolean(5),

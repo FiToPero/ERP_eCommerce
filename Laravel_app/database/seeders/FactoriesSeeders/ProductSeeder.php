@@ -1090,7 +1090,7 @@ class ProductSeeder extends Seeder
             'product_weight' => fake()->optional(0.8)->randomFloat(2, 0.2, 8),
             'product_dimension_unit' => 'cm',
             'product_weight_unit' => 'kg',
-            'product_details' => [
+            'specifications' => [
                 ['section' => 'General', 'attribute_name' => 'Brand', 'attribute_value' => $product->brand ?? 'Generic'],
                 ['section' => 'General', 'attribute_name' => 'SKU', 'attribute_value' => $product->sku],
                 ['section' => 'General', 'attribute_name' => 'Condition', 'attribute_value' => $product->condition],
@@ -1107,7 +1107,6 @@ class ProductSeeder extends Seeder
             'custom_label_1' => $product->category?->name,
             'custom_label_2' => $product->condition,
             'custom_label_3' => $product->category?->parent?->name,
-            'custom_label_4' => $product->category?->parent?->parent?->name,
             'is_adult' => false,
             'is_bundle' => false,
         ];
@@ -1119,10 +1118,9 @@ class ProductSeeder extends Seeder
         return [
             'product_id' => $product->id,
             'is_active' => true,
-            'status' => 'active',
             'link' => $this->productUrl($product),
-            'product_type' => $this->categoryBreadcrumb($product),
             'sale_price' => $price,
+            'offer_price' => round($price * 0.9, 2),
             'sale_price_start' => now(),
             'sale_price_end' => now()->addDays(14),
             'item_group_id' => $product->slug,
@@ -1135,10 +1133,9 @@ class ProductSeeder extends Seeder
         return [
             'product_id' => $product->id,
             'is_active' => true,
-            'status' => 'active',
             'link' => $this->productUrl($product),
-            'product_type' => $this->categoryBreadcrumb($product),
             'sale_price' => $price,
+            'offer_price' => round($price * 0.9, 2),
             'sale_price_start' => now(),
             'sale_price_end' => now()->addDays(14),
             'item_group_id' => $product->slug,
