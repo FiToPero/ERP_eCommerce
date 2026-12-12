@@ -6,7 +6,7 @@ import ButtonColor from '../Components/ButtonColor.vue'
 import Checkbox from '../Components/Checkbox.vue'
 import CardMobile from '../Components/CardMobile.vue'
 import { useAuthStore } from '../Stores/useAuthStore'
-
+import { useCartStore } from '../Stores/cartStore'
 // Mensage de Verificación
 import { useRoute } from 'vue-router'
 const route = useRoute()
@@ -14,6 +14,7 @@ const verifiedMessage = route.query.verified === '1' ? 'Email verified. You can 
 
 const router = useRouter()
 const authStore = useAuthStore()
+const cartStore = useCartStore()
 
 const form = reactive({
     email: '',
@@ -26,6 +27,7 @@ const forgotProcessing = ref(false)
 const forgotMessage = ref('')
 const forgotError = ref('')
 
+// Esta constante usa el origen de la API por dominio
 const API_URL = import.meta.env.VITE_API_URL
 
 const sendResetLink = async () => {
@@ -70,22 +72,25 @@ const submit = async () => {
         })
         if (response.ok) {
             const data = await response.json()
-            authStore.setToken(data.token)
-            router.push('/')
+            authStore.setToken(data.token, data.expires_at)
+            await cartStore.syncCartAfterLogin(data.customer.id)
+            await router.push('/')
         } else {
             const data = await response.json()
             emailError.value = data.errors?.email?.[0] ?? ''
             passwordError.value = data.errors?.password?.[0] ?? (data.message ?? '')
         }
     } catch (e) {
-        passwordError.value = 'Connection error'
+        passwordError.value = authStore.isLoggedIn
+            ? 'Login successful, but the cart could not be synchronized.'
+            : 'Connection error'
     } finally {
         processing.value = false
     }
 }
 </script>
 <template>
-    <h1 class="text-8xl font-bold text-green-500">Login</h1>
+    <h1 class="text-8xl font-bold text-blue-500">Login</h1>
 <div class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-60 z-50">
     <CardMobile>
     <form @submit.prevent="submit" class="w-96">
@@ -121,7 +126,7 @@ const submit = async () => {
                 {{ forgotProcessing ? 'Sending...' : 'Forgot password?' }}
             </a>
         </div>
-        <p v-if="forgotMessage" class="mx-2 mt-2 text-sm text-green-400" role="status">
+        <p v-if="forgotMessage" class="mx-2 mt-2 text-sm text-blue-400" role="status">
             {{ forgotMessage }}
         </p>
         <p v-if="forgotError" class="mx-2 mt-2 text-sm text-red-400" role="alert">
@@ -139,7 +144,7 @@ const submit = async () => {
         </div>
         <div class="mt-4 flex items-center justify-between">
             <ButtonColor
-                text="white" bg="green"
+                text="white" bg="blue"
                 :class="{ 'opacity-25': processing }"
                 :disabled="processing"
             >

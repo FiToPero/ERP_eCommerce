@@ -5,10 +5,11 @@ import { storeToRefs } from 'pinia';
 import { useAuthStore } from '../Stores/useAuthStore';
 import CategoryMenuItem from './CategoryMenuItem.vue';
 import CategoryMenuItemMobile from './CategoryMenuItemMobile.vue';
+import { useCartStore } from '@/Stores/cartStore.js'
 
 const props = defineProps({
   categories: {
-    type: Object,
+    type: Array,
     required: true
   }
 });
@@ -21,6 +22,9 @@ const findNode = (keys, node) => {
     return node.children?.find((child) => child.key === keys[0]) || node;
   }
 };
+
+const cart = useCartStore();
+const { totalItems } = storeToRefs(cart);
 
 const isOpen = ref(false);
 const isDarkMode = ref(false);
@@ -77,7 +81,7 @@ const logout = async () => {
     });
   } finally {
     authStore.clearToken();
-    router.push('/login');
+    router.push('/');
   }
 };
 
@@ -139,10 +143,10 @@ const actionItems = computed(() => {
       ariaLabel: 'Cart',
       role: 'button',
       badge: {
-        content: 2,
+        content: totalItems.value,
         max: 99,
       },
-      onClick: () => {},
+      onClick: () => router.push('/cart'),
     },
 
   ];
@@ -188,6 +192,7 @@ const actionItems = computed(() => {
       <div
         class="flex h-full w-full flex-wrap items-center justify-between border-0 border-blue-800 bg-blue-700 px-4 py-2 text-white md:z-10 md:h-20 md:flex-nowrap md:px-10 md:py-5 dark:bg-blue-900"
       >
+        <!-- Menu button (hamburger, small screens) and logo -->
         <div class="flex items-center shrink-0">
           <button
             aria-label="Close menu"
@@ -214,6 +219,7 @@ const actionItems = computed(() => {
             </picture>
           </a>
         </div>
+        <!-- Search form -->
         <form role="search" class="hidden md:flex flex-[100%] ml-10" @submit.prevent="search">
           <label
             class="flex h-10 flex-1 items-center gap-2 rounded-full bg-white px-4 pr-0 text-neutral-500 ring-1 ring-inset ring-neutral-300 hover:ring-blue-700 focus-within:outline focus-within:outline-offset focus-within:ring-2 focus-within:ring-blue-700 focus-within:caret-blue-700 active:ring-2 active:ring-blue-700 active:caret-blue-700 dark:bg-blue-700 dark:text-neutral-300 dark:ring-blue-600 dark:hover:ring-blue-500 dark:focus-within:ring-blue-500 dark:focus-within:caret-blue-400"
@@ -273,6 +279,7 @@ const actionItems = computed(() => {
             </span>
           </button>
         </nav>
+        <!-- Search form (small screens) -->
         <form role="search" class="flex md:hidden flex-[100%] my-2" @submit.prevent="search">
           <label
             class="flex h-10 flex-1 items-center gap-2 rounded-full bg-white px-4 pr-0 text-neutral-500 ring-1 ring-inset ring-neutral-300 hover:ring-blue-700 focus-within:outline focus-within:outline-offset focus-within:ring-2 focus-within:ring-blue-700 focus-within:caret-blue-700 active:ring-2 active:ring-blue-700 active:caret-blue-700 dark:bg-blue-700 dark:text-neutral-300 dark:ring-blue-600 dark:hover:ring-blue-500 dark:focus-within:ring-blue-500 dark:focus-within:caret-blue-400"
@@ -333,18 +340,18 @@ const actionItems = computed(() => {
             </button>
             </div>
           <ul class="mb-6 mt-2">
-              <CategoryMenuItemMobile
-                v-for="category in categories"
-                :key="category.id"
-                :category="category"
-                @close="close()"
-              />
-    
+            <CategoryMenuItemMobile
+              v-for="category in categories"
+              :key="category.id"
+              :category="category"
+              @close="close()"
+            />
           </ul>
         </nav>
       </aside>
     </header>
   </div>
 </template>
+
 
 

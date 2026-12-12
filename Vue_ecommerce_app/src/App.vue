@@ -40,7 +40,7 @@ onMounted(() => {
 <template>
   <RouterView />
   <div v-if="auth.isLoggedIn && (cart.isSyncing || cart.syncError)"
-       class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
+       class="fixed inset-0 z-100 flex items-center justify-center bg-black/60 p-4">
     <div class="rounded-lg bg-white p-6 text-gray-900 shadow-xl" role="status">
       <p v-if="cart.isSyncing">Sincronizando carrito...</p>
       <template v-else>

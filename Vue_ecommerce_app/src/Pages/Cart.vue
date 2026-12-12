@@ -13,9 +13,6 @@ const products = ref([]);
 const categories = ref([]);
 
 onMounted(async () => {
-    const response = await fetch(`${API_URL}/products/index`);
-    products.value = await response.json();
-
     const categoryResponse = await fetch(`${API_URL}/categories/index`);
     categories.value = await categoryResponse.json();
 });

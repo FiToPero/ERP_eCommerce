@@ -7,7 +7,7 @@ const props = defineProps({
     required: true,
   },
 });
-const emit = defineEmits(['close']);
+const emit = defineEmits(['close', 'add-to-cart']);
 
 const inputId = useId();
 const min = ref(1);
@@ -92,7 +92,7 @@ function handleOnChange(event) {
         {{ product.name }}
       </h1>
       <div class="flex items-end gap-3">
-        <strong class="block text-3xl font-bold text-neutral-900 dark:text-gray-100 sm:text-4xl">{{ product.product_web_ecommerce?.sale_price }}</strong>
+        <strong class="block text-3xl font-bold text-neutral-900 dark:text-gray-100 sm:text-4xl">{{ product.product_web_venta?.sale_price }}</strong>
       </div>
       <div class="mb-3 mt-4 inline-flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-gray-400">
         <div class="flex items-center gap-0.5 text-amber-400" aria-label="3 out of 5 stars">
@@ -245,7 +245,8 @@ function handleOnChange(event) {
           </div>
           <button
             type="button"
-            class="grow rounded-xl bg-neutral-900 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
+            @click.stop="emit('add-to-cart', props.product, count)"
+            class="cursor-pointer grow rounded-xl bg-neutral-900 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
           >
             <span class="inline-flex items-center gap-2">
               <svg

@@ -75,7 +75,9 @@ function handleOnChange(event) {
     <div class="flex min-w-45 flex-1 flex-col">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <p class="text-xs font-medium uppercase tracking-[0.18em] text-neutral-500 dark:text-gray-400">{{ product.description }}</p>
+          <p class="text-xs font-medium uppercase tracking-[0.18em] text-neutral-500 dark:text-gray-400">
+            {{ product.description }}
+          </p>
           <a
             href="#"
             class="mt-1 block text-sm font-semibold text-neutral-900 transition-colors hover:text-neutral-700 dark:text-gray-100 dark:hover:text-white sm:text-lg"
@@ -100,7 +102,7 @@ function handleOnChange(event) {
       <div class="mt-4 flex flex-col gap-4 sm:mt-auto sm:flex-row sm:items-end">
         <div class="sm:order-1 sm:ml-auto sm:text-right">
           <p class="text-xs text-neutral-500 line-through dark:text-gray-500">{{ product.product_web_venta.sale_price }}</p>
-          <span class="text-lg font-bold text-neutral-900 dark:text-gray-100 sm:text-2xl">{{ product.product_web_ecommerce.sale_price }}</span>
+          <span class="text-lg font-bold text-neutral-900 dark:text-gray-100 sm:text-2xl">{{ product.product_web_venta.sale_price }}</span>
         </div>
         <div class="flex items-center justify-between gap-3 sm:flex-1">
           <div class="flex items-center rounded-full border border-neutral-300 bg-neutral-50 dark:border-gray-600 dark:bg-gray-900">

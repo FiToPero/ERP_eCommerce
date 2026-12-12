@@ -27,6 +27,11 @@ const router = createRouter({
         path: '/reset-password',
         name: 'PasswordReset',
         component: () => import('../Pages/PasswordReset.vue'),
+    },
+    {
+        path: '/cart',
+        name: 'Cart',
+        component: () => import('../Pages/Cart.vue'),
     }
  ]
 });
