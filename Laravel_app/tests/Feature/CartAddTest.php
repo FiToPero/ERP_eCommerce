@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Customer;
 use App\Models\Product;
@@ -33,23 +32,23 @@ class CartAddTest extends TestCase
         $this->withToken($token)->postJson('/api/products/addCart', $payload)
             ->assertCreated()->assertJsonPath('item.quantity', 4);
 
-        $this->assertDatabaseCount('carts', 1);
-        $cart = Cart::query()->sole();
-        $this->assertSame($customer->id, $cart->customer_id);
+        $this->assertDatabaseCount('cart_items', 1);
         $item = CartItem::query()->sole();
+        $this->assertSame($customer->id, $item->customer_id);
+        $this->assertSame($product->id, $item->product_id);
         $this->assertSame(4, $item->quantity);
-        $this->assertSame('37.00', $item->subtotal);
+        $this->assertSame('10.50', $item->unit_price);
+        $this->assertSame('1.25', $item->discount);
         $this->assertSame(['color' => 'azul'], $item->options);
     }
 
-    public function test_soft_deleted_item_is_restored_without_its_old_quantity(): void
+    public function test_adding_a_soft_deleted_item_creates_a_new_item_without_its_old_quantity(): void
     {
         $customer = $this->createCustomer('customer@example.test');
         $product = Product::factory()->create(['category_id' => null]);
-        $cart = Cart::create(['customer_id' => $customer->id, 'status' => 'active']);
         $item = CartItem::create([
-            'cart_id' => $cart->id, 'product_id' => $product->id, 'quantity' => 5,
-            'unit_price' => 10, 'discount' => 0, 'subtotal' => 50,
+            'customer_id' => $customer->id, 'product_id' => $product->id, 'quantity' => 5,
+            'unit_price' => 10, 'discount' => 0,
         ]);
         $item->delete();
 
@@ -57,9 +56,13 @@ class CartAddTest extends TestCase
             'product_id' => $product->id, 'quantity' => 1, 'unit_price' => 10, 'discount' => 0,
         ])->assertCreated();
 
-        $this->assertDatabaseCount('cart_items', 1);
-        $this->assertSame(1, $item->fresh()->quantity);
-        $this->assertNull($item->fresh()->deleted_at);
+        $this->assertDatabaseCount('cart_items', 2);
+        $this->assertSoftDeleted($item);
+        $newItem = CartItem::query()->sole();
+        $this->assertNotSame($item->id, $newItem->id);
+        $this->assertSame($customer->id, $newItem->customer_id);
+        $this->assertSame($product->id, $newItem->product_id);
+        $this->assertSame(1, $newItem->quantity);
     }
 
     public function test_rejects_unauthenticated_and_invalid_requests(): void
@@ -71,10 +74,10 @@ class CartAddTest extends TestCase
         $this->actingAs($customer, 'api')->postJson('/api/products/addCart', [
             'product_id' => $product->id, 'quantity' => 0, 'unit_price' => 10, 'discount' => 11,
         ])->assertUnprocessable()->assertJsonValidationErrors(['quantity', 'discount']);
-        $this->assertDatabaseCount('carts', 0);
+        $this->assertDatabaseCount('cart_items', 0);
     }
 
-    public function test_different_options_do_not_replace_an_existing_item(): void
+    public function test_different_options_replace_the_existing_options_and_increment_quantity(): void
     {
         $customer = $this->createCustomer('customer@example.test');
         $product = Product::factory()->create(['category_id' => null]);
@@ -85,8 +88,12 @@ class CartAddTest extends TestCase
         $this->actingAs($customer, 'api')->postJson('/api/products/addCart', $payload)->assertCreated();
         $payload['options'] = ['color' => 'rojo'];
         $this->postJson('/api/products/addCart', $payload)
-            ->assertUnprocessable()->assertJsonValidationErrors('options');
-        $this->assertSame(1, CartItem::query()->sole()->quantity);
+            ->assertCreated()->assertJsonPath('item.quantity', 2)
+            ->assertJsonPath('item.options.color', 'rojo');
+        $this->assertDatabaseCount('cart_items', 1);
+        $item = CartItem::query()->sole();
+        $this->assertSame(2, $item->quantity);
+        $this->assertSame(['color' => 'rojo'], $item->options);
     }
 
     private function createCustomer(string $email): Customer

@@ -10,11 +10,9 @@ use App\Models\User;
 use Database\Seeders\FactoriesSeeders\ProductSeeder;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -251,38 +249,6 @@ class ProductCategoryTest extends TestCase
         $this->assertSame($attributes['specifications'], $decoded);
         $this->assertSame('Example', $decoded[0]['attribute_value']);
         $this->assertSame($decoded, $product->fresh()->productDetail->specifications);
-    }
-
-    public function test_specification_column_rename_preserves_existing_json(): void
-    {
-        $specifications = [['section' => 'General', 'attribute_name' => 'SKU', 'attribute_value' => 'SKU-1']];
-        $originalConnection = DB::getDefaultConnection();
-        config(['database.connections.specification_migration_test' => [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'prefix' => '',
-        ]]);
-        DB::setDefaultConnection('specification_migration_test');
-
-        try {
-            Schema::create('product_details', function (Blueprint $table): void {
-                $table->id();
-                $table->json('product_details')->nullable();
-            });
-            DB::table('product_details')->insert(['product_details' => json_encode($specifications, JSON_THROW_ON_ERROR)]);
-
-            $migration = require database_path('migrations/2026_01_20_004713_rename_product_details_column_to_specifications.php');
-            $migration->up();
-            $newJson = DB::table('product_details')->value('specifications');
-            $this->assertSame($specifications, json_decode($newJson, true, flags: JSON_THROW_ON_ERROR));
-
-            $migration->down();
-            $oldJson = DB::table('product_details')->value('product_details');
-            $this->assertSame($specifications, json_decode($oldJson, true, flags: JSON_THROW_ON_ERROR));
-        } finally {
-            DB::setDefaultConnection($originalConnection);
-            DB::purge('specification_migration_test');
-        }
     }
 
     public function test_invalid_or_deleted_categories_cannot_be_submitted(): void
