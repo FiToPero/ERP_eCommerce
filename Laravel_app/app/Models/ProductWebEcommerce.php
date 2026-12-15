@@ -13,6 +13,7 @@ class ProductWebEcommerce extends Model
 
     protected $fillable = [
         'product_id',
+        'category_web_ecommerce_id',
         'is_active',
         'link',
         'seo_title',
@@ -35,5 +36,10 @@ class ProductWebEcommerce extends Model
     public function product()
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(CategoryWebEcommerce::class, 'category_web_ecommerce_id');
     }
 }

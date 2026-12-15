@@ -36,7 +36,8 @@ class DatabaseSeeder extends Seeder
 
         // Seedear categorías y productos
         $this->call([
-            FactoriesSeeders\CategorySeeder::class,
+            FactoriesSeeders\CategoryWebEcommerceSeeder::class,
+            FactoriesSeeders\CategoryWebVentaSeeder::class,
             FactoriesSeeders\ProductSeeder::class,
             FactoriesSeeders\StorageSeeder::class,
         ]);

@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -36,7 +35,6 @@ class ProductFactory extends Factory
         $condition = $this->faker->randomElement(['new', 'refurbished', 'used']);
 
         return [
-            'category_id'        => Category::inRandomOrder()->value('id') ?? Category::factory(),
             'name'               => ucwords($name),
             'sku'                => strtoupper($this->faker->unique()->bothify('SKU-??-####')),
             'slug'               => $slug,

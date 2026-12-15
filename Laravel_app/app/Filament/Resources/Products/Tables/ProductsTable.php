@@ -66,6 +66,7 @@ class ProductsTable
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with([
                 'images',
                 'videos',
+                'productWebEcommerce.category',
                 ...array_keys(self::PUBLICATION_CHANNELS),
             ]))
             ->columns([
@@ -79,7 +80,7 @@ class ProductsTable
                     ->searchable()
                     ->sortable(),
                                     
-                TextColumn::make('category.name')->translateLabel()
+                TextColumn::make('productWebEcommerce.category.name')->translateLabel()
                     ->label(__('Category'))
                     ->sortable()
                     ->searchable(),
@@ -165,7 +166,7 @@ class ProductsTable
 
                 SelectFilter::make('category')->translateLabel()
                     ->label(__('Category'))
-                    ->relationship('category', 'name'),
+                    ->relationship('productWebEcommerce.category', 'name'),
 
                 TrashedFilter::make(),
             ])

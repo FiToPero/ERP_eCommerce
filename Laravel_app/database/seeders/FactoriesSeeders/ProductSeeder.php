@@ -2,7 +2,8 @@
 
 namespace Database\Seeders\FactoriesSeeders;
 
-use App\Models\Category;
+use App\Models\CategoryWebEcommerce;
+use App\Models\CategoryWebVenta;
 use App\Models\Product;
 use App\Models\ProductDetail;
 use App\Models\ProductGoogle;
@@ -33,15 +34,15 @@ class ProductSeeder extends Seeder
     {
         $entry = $this->normalizeCatalogEntry($entry);
 
-        $category = Category::where('slug', $entry['category_slug'])->first();
+        $categoryWebEcommerce = CategoryWebEcommerce::where('slug', $entry['category_slug'])->first();
+        $categoryWebVenta = CategoryWebVenta::where('slug', $entry['category_slug'])->first();
 
-        if (! $category) {
+        if (! $categoryWebEcommerce || ! $categoryWebVenta) {
             return;
         }
 
         $product = Product::firstOrNew(['sku' => $entry['sku']]);
         $product->fill([
-                'category_id' => $category->id,
                 'name' => $entry['name'],
                 'slug' => $entry['slug'],
                 'short_description' => $entry['short_description'],
@@ -58,7 +59,7 @@ class ProductSeeder extends Seeder
         }
         $product->save();
 
-        $this->createRelatedRecords($product);
+        $this->createRelatedRecords($product, $categoryWebEcommerce, $categoryWebVenta);
         $this->createExampleImages($product, $imageCount);
     }
 
@@ -1028,49 +1029,53 @@ class ProductSeeder extends Seeder
         ];
     }
 
-    private function createRelatedRecords(Product $product): void
-    {
-        $product->loadMissing('category.parent.parent');
+    private function createRelatedRecords(
+        Product $product,
+        CategoryWebEcommerce $categoryWebEcommerce,
+        CategoryWebVenta $categoryWebVenta,
+    ): void {
+        $categoryWebEcommerce->loadMissing('parent.parent');
+        $categoryWebVenta->loadMissing('parent.parent');
 
         ProductDetail::updateOrCreate(
             ['product_id' => $product->id],
-            $this->productDetailAttributes($product)
+            $this->productDetailAttributes($product, $categoryWebEcommerce)
         );
 
         ProductWebEcommerce::updateOrCreate(
             ['product_id' => $product->id],
-            $this->productWebEcommerceAttributes($product)
+            $this->productWebEcommerceAttributes($product, $categoryWebEcommerce)
         );
 
         ProductWebVenta::updateOrCreate(
             ['product_id' => $product->id],
-            $this->productWebVentaAttributes($product)
+            $this->productWebVentaAttributes($product, $categoryWebVenta)
         );
 
         ProductGoogle::updateOrCreate(
             ['product_id' => $product->id],
-            $this->productGoogleAttributes($product)
+            $this->productGoogleAttributes($product, $categoryWebEcommerce)
         );
 
         ProductMercadolibre::updateOrCreate(
             ['product_id' => $product->id],
-            $this->productMercadolibreAttributes($product)
+            $this->productMercadolibreAttributes($product, $categoryWebEcommerce)
         );
 
         ProductMeta::updateOrCreate(
             ['product_id' => $product->id],
-            $this->productMetaAttributes($product)
+            $this->productMetaAttributes($product, $categoryWebEcommerce)
         );
     }
 
-    private function productDetailAttributes(Product $product): array
+    private function productDetailAttributes(Product $product, CategoryWebEcommerce $category): array
     {
-        $isFashion = $this->isFashionProduct($product);
-        $isKids = $this->categoryPathContains($product, ['ninos', 'ninas', 'bebes']);
-        $isElectronics = $this->categoryPathContains($product, ['iphone', 'smartphones', 'laptops', 'tablets', 'electronica']);
-        $color = $this->derivedColor($product);
-        $size = $this->derivedSize($product);
-        $material = $this->derivedMaterial($product, $isFashion, $isElectronics);
+        $isFashion = $this->isFashionProduct($category);
+        $isKids = $this->categoryPathContains($category, ['ninos', 'ninas', 'bebes']);
+        $isElectronics = $this->categoryPathContains($category, ['iphone', 'smartphones', 'laptops', 'tablets', 'electronica']);
+        $color = $this->derivedColor($category);
+        $size = $this->derivedSize($category);
+        $material = $this->derivedMaterial($category, $isFashion, $isElectronics);
 
         return [
             'product_id' => $product->id,
@@ -1080,9 +1085,9 @@ class ProductSeeder extends Seeder
             'size_system' => $size ? 'US' : null,
             'material' => $material,
             'pattern' => $isFashion ? fake()->randomElement(['solid', 'striped', 'plaid']) : 'solid',
-            'gender' => $this->categoryPathContains($product, ['hombre'])
+            'gender' => $this->categoryPathContains($category, ['hombre'])
                 ? 'male'
-                : ($this->categoryPathContains($product, ['mujer']) ? 'female' : ($isFashion ? 'unisex' : null)),
+                : ($this->categoryPathContains($category, ['mujer']) ? 'female' : ($isFashion ? 'unisex' : null)),
             'age_group' => $isKids ? 'kids' : ($isFashion ? 'adult' : null),
             'product_length' => fake()->optional(0.8)->randomFloat(2, 10, 45),
             'product_width' => fake()->optional(0.8)->randomFloat(2, 5, 35),
@@ -1094,7 +1099,7 @@ class ProductSeeder extends Seeder
                 ['section' => 'General', 'attribute_name' => 'Brand', 'attribute_value' => $product->brand ?? 'Generic'],
                 ['section' => 'General', 'attribute_name' => 'SKU', 'attribute_value' => $product->sku],
                 ['section' => 'General', 'attribute_name' => 'Condition', 'attribute_value' => $product->condition],
-                ['section' => 'General', 'attribute_name' => 'Category', 'attribute_value' => $this->categoryBreadcrumb($product)],
+                ['section' => 'General', 'attribute_name' => 'Category', 'attribute_value' => $this->categoryBreadcrumb($category)],
                 ['section' => 'General', 'attribute_name' => 'Material', 'attribute_value' => $material ?? 'mixed'],
             ],
             'product_highlights' => array_values(array_filter([
@@ -1104,19 +1109,20 @@ class ProductSeeder extends Seeder
                 $color ? 'Color ' . ucfirst($color) : null,
             ])),
             'custom_label_0' => $product->brand,
-            'custom_label_1' => $product->category?->name,
+            'custom_label_1' => $category->name,
             'custom_label_2' => $product->condition,
-            'custom_label_3' => $product->category?->parent?->name,
+            'custom_label_3' => $category->parent?->name,
             'is_adult' => false,
             'is_bundle' => false,
         ];
     }
 
-    private function productWebEcommerceAttributes(Product $product): array
+    private function productWebEcommerceAttributes(Product $product, CategoryWebEcommerce $category): array
     {
-        $price = $this->basePrice($product);
+        $price = $this->basePrice($category);
         return [
             'product_id' => $product->id,
+            'category_web_ecommerce_id' => $category->id,
             'is_active' => true,
             'link' => $this->productUrl($product),
             'sale_price' => $price,
@@ -1127,11 +1133,12 @@ class ProductSeeder extends Seeder
         ];
     }
 
-    private function productWebVentaAttributes(Product $product): array
+    private function productWebVentaAttributes(Product $product, CategoryWebVenta $category): array
     {
-        $price = $this->basePrice($product);
+        $price = $this->basePrice($category);
         return [
             'product_id' => $product->id,
+            'category_web_venta_id' => $category->id,
             'is_active' => true,
             'link' => $this->productUrl($product),
             'sale_price' => $price,
@@ -1142,9 +1149,9 @@ class ProductSeeder extends Seeder
         ];
     }
 
-    private function productGoogleAttributes(Product $product): array
+    private function productGoogleAttributes(Product $product, CategoryWebEcommerce $category): array
     {
-        $price = $this->basePrice($product);
+        $price = $this->basePrice($category);
         return [
             'product_id' => $product->id,
             'is_active' => true,
@@ -1159,8 +1166,8 @@ class ProductSeeder extends Seeder
             'price' => $price,
             'currency' => 'ARS',
             'availability' => $this->googleAvailability($product),
-            'google_product_category' => $this->categoryBreadcrumb($product),
-            'product_type' => $this->categoryBreadcrumb($product),
+            'google_product_category' => $this->categoryBreadcrumb($category),
+            'product_type' => $this->categoryBreadcrumb($category),
             'sale_price' => round($price * 0.9, 2),
             'sale_price_start' => now(),
             'sale_price_end' => now()->addDays(10),
@@ -1168,10 +1175,10 @@ class ProductSeeder extends Seeder
         ];
     }
 
-    private function productMercadolibreAttributes(Product $product): array
+    private function productMercadolibreAttributes(Product $product, CategoryWebEcommerce $category): array
     {
-        $color = $this->derivedColor($product);
-        $size = $this->derivedSize($product);
+        $color = $this->derivedColor($category);
+        $size = $this->derivedSize($category);
 
         return [
             'product_id' => $product->id,
@@ -1182,8 +1189,8 @@ class ProductSeeder extends Seeder
             'last_synced_at' => now(),
             'sync_errors' => null,
             'title' => $product->name,
-            'category_id' => 'MLA' . str_pad((string) $product->category_id, 4, '0', STR_PAD_LEFT),
-            'price' => $this->basePrice($product),
+            'category_id' => 'MLA' . str_pad((string) $category->id, 4, '0', STR_PAD_LEFT),
+            'price' => $this->basePrice($category),
             'currency_id' => 'ARS',
             'available_quantity' => fake()->numberBetween(5, 40),
             'buying_mode' => 'buy_it_now',
@@ -1204,16 +1211,16 @@ class ProductSeeder extends Seeder
             'shipping' => [
                 'mode' => 'me2',
                 'local_pick_up' => false,
-                'free_shipping' => $this->basePrice($product) >= 299,
+                'free_shipping' => $this->basePrice($category) >= 299,
             ],
             'warranty' => fake()->randomElement(['6 meses', '12 meses', 'Garantía oficial']),
-            'variations' => $this->isFashionProduct($product) ? [
+            'variations' => $this->isFashionProduct($category) ? [
                 [
                     'attribute_combinations' => array_values(array_filter([
                         $color ? ['id' => 'COLOR', 'value_name' => ucfirst($color)] : null,
                         $size ? ['id' => 'SIZE', 'value_name' => $size] : null,
                     ])),
-                    'price' => $this->basePrice($product),
+                    'price' => $this->basePrice($category),
                     'available_quantity' => fake()->numberBetween(3, 12),
                     'picture_ids' => [],
                 ],
@@ -1221,11 +1228,11 @@ class ProductSeeder extends Seeder
         ];
     }
 
-    private function productMetaAttributes(Product $product): array
+    private function productMetaAttributes(Product $product, CategoryWebEcommerce $category): array
     {
-        $price = $this->basePrice($product);
-        $color = $this->derivedColor($product);
-        $size = $this->derivedSize($product);
+        $price = $this->basePrice($category);
+        $color = $this->derivedColor($category);
+        $size = $this->derivedSize($category);
 
         return [
             'product_id' => $product->id,
@@ -1244,39 +1251,43 @@ class ProductSeeder extends Seeder
             'item_group_id' => $product->slug,
             'color' => $color,
             'size' => $size,
-            'google_product_category' => $this->categoryBreadcrumb($product),
-            'product_type' => $this->categoryBreadcrumb($product),
+            'google_product_category' => $this->categoryBreadcrumb($category),
+            'product_type' => $this->categoryBreadcrumb($category),
             'sale_price' => round($price * 0.9, 2),
             'sale_price_start' => now(),
             'sale_price_end' => now()->addDays(7),
         ];
     }
 
-    private function derivedColor(Product $product): ?string
+    private function derivedColor(CategoryWebEcommerce|CategoryWebVenta $category): ?string
     {
         return match (true) {
-            $this->categoryPathContains($product, ['iphone', 'smartphones', 'laptops', 'tablets', 'smart-tv', 'audio']) => fake()->randomElement(['black', 'white', 'silver', 'blue', 'gray']),
-            $this->isFashionProduct($product) => fake()->randomElement(['black', 'white', 'blue', 'green', 'beige']),
-            $this->categoryPathContains($product, ['sofas-y-sillones', 'mesas', 'placares-y-roperos']) => fake()->randomElement(['gray', 'brown', 'oak', 'white']),
+            $this->categoryPathContains($category, ['iphone', 'smartphones', 'laptops', 'tablets', 'smart-tv', 'audio']) => fake()->randomElement(['black', 'white', 'silver', 'blue', 'gray']),
+            $this->isFashionProduct($category) => fake()->randomElement(['black', 'white', 'blue', 'green', 'beige']),
+            $this->categoryPathContains($category, ['sofas-y-sillones', 'mesas', 'placares-y-roperos']) => fake()->randomElement(['gray', 'brown', 'oak', 'white']),
             default => null,
         };
     }
 
-    private function derivedSize(Product $product): ?string
+    private function derivedSize(CategoryWebEcommerce|CategoryWebVenta $category): ?string
     {
         return match (true) {
-            $this->isFashionProduct($product) => fake()->randomElement(['XS', 'S', 'M', 'L', 'XL']),
-            $this->categoryPathContains($product, ['mochilas', 'lentes-de-sol', 'relojes']) => 'one size',
+            $this->isFashionProduct($category) => fake()->randomElement(['XS', 'S', 'M', 'L', 'XL']),
+            $this->categoryPathContains($category, ['mochilas', 'lentes-de-sol', 'relojes']) => 'one size',
             default => null,
         };
     }
 
-    private function derivedMaterial(Product $product, bool $isFashion, bool $isElectronics): ?string
+    private function derivedMaterial(
+        CategoryWebEcommerce|CategoryWebVenta $category,
+        bool $isFashion,
+        bool $isElectronics,
+    ): ?string
     {
         return match (true) {
             $isElectronics => fake()->randomElement(['aluminum', 'glass', 'titanium']),
             $isFashion => fake()->randomElement(['Cotton', 'Polyester', 'Leather']),
-            $this->categoryPathContains($product, ['muebles', 'mesas', 'placares']) => fake()->randomElement(['wood', 'mdf', 'metal']),
+            $this->categoryPathContains($category, ['muebles', 'mesas', 'placares']) => fake()->randomElement(['wood', 'mdf', 'metal']),
             default => 'mixed',
         };
     }
@@ -1286,10 +1297,9 @@ class ProductSeeder extends Seeder
         return rtrim((string) config('app.url', 'https://example.com'), '/') . '/products/' . $product->slug;
     }
 
-    private function categoryBreadcrumb(Product $product): string
+    private function categoryBreadcrumb(CategoryWebEcommerce|CategoryWebVenta $category): string
     {
         $segments = [];
-        $category = $product->category;
 
         while ($category) {
             array_unshift($segments, $category->name);
@@ -1299,9 +1309,9 @@ class ProductSeeder extends Seeder
         return implode(' > ', $segments);
     }
 
-    private function basePrice(Product $product): float
+    private function basePrice(CategoryWebEcommerce|CategoryWebVenta $category): float
     {
-        $path = strtolower($this->categoryBreadcrumb($product));
+        $path = strtolower($this->categoryBreadcrumb($category));
 
         return match (true) {
             str_contains($path, 'iphone') => 1899.00,
@@ -1329,14 +1339,14 @@ class ProductSeeder extends Seeder
             : 'in stock';
     }
 
-    private function isFashionProduct(Product $product): bool
+    private function isFashionProduct(CategoryWebEcommerce|CategoryWebVenta $category): bool
     {
-        return $this->categoryPathContains($product, ['ropa', 'mujer', 'hombre', 'ninos', 'ninas', 'calzado']);
+        return $this->categoryPathContains($category, ['ropa', 'mujer', 'hombre', 'ninos', 'ninas', 'calzado']);
     }
 
-    private function categoryPathContains(Product $product, array $needles): bool
+    private function categoryPathContains(CategoryWebEcommerce|CategoryWebVenta $category, array $needles): bool
     {
-        $path = strtolower($this->categoryBreadcrumb($product));
+        $path = strtolower($this->categoryBreadcrumb($category));
 
         foreach ($needles as $needle) {
             if (str_contains($path, $needle)) {

@@ -29,7 +29,7 @@ onMounted(async () => {
         headers: {'Accept': 'application/json'}});
     products.value = await productsResponse.json();
 
-    const categoryResponse = await fetch(`${API_URL}/categories/index`);
+    const categoryResponse = await fetch(`${API_URL}/categories/ecommerce`);
     categories.value = await categoryResponse.json();
 });
 

@@ -3,7 +3,8 @@
 namespace App\Filament\Widgets;
 
 use App\Models\User;
-use App\Models\Category;
+use App\Models\CategoryWebEcommerce;
+use App\Models\CategoryWebVenta;
 use App\Models\Product;
 use App\Models\Storage;
 use Filament\Support\Icons\Heroicon;
@@ -20,7 +21,7 @@ class CardsWidget extends StatsOverviewWidget
                 ->descriptionIcon(Heroicon::OutlinedUsers)
                 ->chart([10, 20, 15, 30, 25, 40])
                 ->color('success'),
-            Stat::make(__('Categories'), Category::count())
+            Stat::make(__('Categories'), CategoryWebEcommerce::count() + CategoryWebVenta::count())
                 ->description(__('Total number of categories.'))
                 ->descriptionIcon(Heroicon::OutlinedTag)
                 ->chart([2, 4, 3, 5, 4, 6])

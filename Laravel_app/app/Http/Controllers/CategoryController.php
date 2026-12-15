@@ -8,8 +8,8 @@ use App\Services\CategoryService;
 
 class CategoryController extends Controller
 {
-    public function index(CategoryService $categoryService)
-    {
-        return response()->json($categoryService->getCategoryTree());
-    }
+    // public function index(CategoryService $categoryService)
+    // {
+    //     return response()->json($categoryService->getCategoryTree());
+    // }
 }

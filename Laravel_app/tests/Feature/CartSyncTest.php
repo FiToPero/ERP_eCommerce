@@ -16,7 +16,7 @@ class CartSyncTest extends TestCase
     {
         $customer = $this->customer('sync@example.test');
         $other = $this->customer('other@example.test');
-        $product = Product::factory()->create(['category_id' => null]);
+        $product = Product::factory()->create();
         $item = CartItem::create([
             'customer_id' => $customer->id, 'product_id' => $product->id,
             'quantity' => 8, 'unit_price' => 15, 'discount' => 0,
@@ -43,7 +43,7 @@ class CartSyncTest extends TestCase
     public function test_normal_add_still_sums_and_cart_returns_product_images(): void
     {
         $customer = $this->customer('add@example.test');
-        $product = Product::factory()->create(['category_id' => null]);
+        $product = Product::factory()->create();
         $payload = ['product_id' => $product->id, 'quantity' => 2, 'unit_price' => 10, 'discount' => 0];
 
         $this->actingAs($customer, 'api')->postJson('/api/products/addCart', $payload)
@@ -60,7 +60,7 @@ class CartSyncTest extends TestCase
     public function test_adding_beyond_the_quantity_limit_does_not_change_the_cart(): void
     {
         $customer = $this->customer('limit@example.test');
-        $product = Product::factory()->create(['category_id' => null]);
+        $product = Product::factory()->create();
         $item = CartItem::create([
             'customer_id' => $customer->id, 'product_id' => $product->id,
             'quantity' => 4294967295, 'unit_price' => 10, 'discount' => 0,

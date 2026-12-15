@@ -2,14 +2,14 @@
 
 namespace Database\Factories;
 
-use App\Models\Category;
+use App\Models\CategoryWebEcommerce;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends Factory<Category>
+ * @extends Factory<CategoryWebEcommerce>
  */
-class CategoryFactory extends Factory
+class CategoryWebEcommerceFactory extends Factory
 {
     /**
      * Define the model's default state.
@@ -20,13 +20,14 @@ class CategoryFactory extends Factory
     {
         return [
             'parent_id' => null,
+            'is_active' => true,
             'name' => ucfirst($this->faker->unique()->words(2, true)),
             'slug' => Str::slug($this->faker->unique()->words(3, true)),
             'description' => $this->faker->sentence(),
         ];
     }
 
-    public function childOf(Category $parent): static
+    public function childOf(CategoryWebEcommerce $parent): static
     {
         return $this->for($parent, 'parent');
     }

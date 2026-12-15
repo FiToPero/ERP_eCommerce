@@ -3,7 +3,8 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\ProductController;
-use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\categoryWebEcommerceController;
+use App\Http\Controllers\categoryWebVentaController;
 use App\Http\Controllers\CartController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,5 +42,7 @@ Route::group(['prefix' => 'products', 'middleware' => 'throttle:api'], function 
 });
 
 Route::group(['prefix' => 'categories', 'middleware' => 'throttle:api'], function () {
-    Route::get('/index', [CategoryController::class, 'index']);
+    Route::get('/ecommerce', [categoryWebEcommerceController::class, 'index']);
+    Route::get('/venta', [categoryWebVentaController::class, 'index']);
+
 });

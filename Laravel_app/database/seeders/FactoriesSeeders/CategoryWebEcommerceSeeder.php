@@ -2,10 +2,10 @@
 
 namespace Database\Seeders\FactoriesSeeders;
 
-use App\Models\Category;
+use App\Models\CategoryWebEcommerce;
 use Illuminate\Database\Seeder;
 
-class CategorySeeder extends Seeder
+class CategoryWebEcommerceSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -607,12 +607,20 @@ class CategorySeeder extends Seeder
         ]);
     }
 
-    private function findOrCreateCategory(string $slug, array $attributes): Category
+    private function findOrCreateCategory(string $slug, array $attributes): CategoryWebEcommerce
     {
-        return Category::withTrashed()->firstOrCreate(['slug' => $slug], $attributes);
+        $attributes['is_active'] = true;
+
+        $category = CategoryWebEcommerce::withTrashed()->firstOrCreate(['slug' => $slug], $attributes);
+
+        if (! $category->is_active) {
+            $category->update(['is_active' => true]);
+        }
+
+        return $category;
     }
 
-    private function childCategory(?Category $parent, string $slug, array $attributes): ?Category
+    private function childCategory(?CategoryWebEcommerce $parent, string $slug, array $attributes): ?CategoryWebEcommerce
     {
         if ($parent === null || $parent->trashed()) {
             return null;

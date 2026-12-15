@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Filament\Resources\Categories;
+namespace App\Filament\Resources\CategoryWebVentas;
 
-use App\Filament\Resources\Categories\Pages\CreateCategory;
-use App\Filament\Resources\Categories\Pages\EditCategory;
-use App\Filament\Resources\Categories\Pages\ListCategories;
-use App\Filament\Resources\Categories\Pages\ViewCategory;
-use App\Filament\Resources\Categories\Schemas\CategoryForm;
-use App\Filament\Resources\Categories\Schemas\CategoryInfolist;
-use App\Filament\Resources\Categories\Tables\CategoriesTable;
-use App\Models\Category;
+use App\Filament\Resources\CategoryWebVentas\Pages\CreateCategoryWebVenta;
+use App\Filament\Resources\CategoryWebVentas\Pages\EditCategoryWebVenta;
+use App\Filament\Resources\CategoryWebVentas\Pages\ListCategoryWebVentas;
+use App\Filament\Resources\CategoryWebVentas\Pages\ViewCategoryWebVenta;
+use App\Filament\Resources\CategoryWebVentas\Schemas\CategoryWebVentaForm;
+use App\Filament\Resources\CategoryWebVentas\Schemas\CategoryWebVentaInfolist;
+use App\Filament\Resources\CategoryWebVentas\Tables\CategoryWebVentasTable;
+use App\Models\CategoryWebVenta;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -19,44 +19,42 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
 
-class CategoryResource extends Resource
+class CategoryWebVentaResource extends Resource
 {
-    protected static ?string $model = Category::class;
+    protected static ?string $model = CategoryWebVenta::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
-
-    protected static ?int $navigationSort = 10;
 
     protected static ?string $recordTitleAttribute = 'name';
 
     public static function getModelLabel(): string
     {
-        return __('Category');
+        return __('Category Web Venta');
     }
 
     public static function getPluralModelLabel(): string
     {
-        return __('Categories');
+        return __('Web Venta');
     }
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {
-        return __('Catalog');
+        return __('Categories');
     }
 
     public static function form(Schema $schema): Schema
     {
-        return CategoryForm::configure($schema);
+        return CategoryWebVentaForm::configure($schema);
     }
 
     public static function infolist(Schema $schema): Schema
     {
-        return CategoryInfolist::configure($schema);
+        return CategoryWebVentaInfolist::configure($schema);
     }
 
     public static function table(Table $table): Table
     {
-        return CategoriesTable::configure($table);
+        return CategoryWebVentasTable::configure($table);
     }
 
     public static function getRelations(): array
@@ -69,10 +67,10 @@ class CategoryResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ListCategories::route('/'),
-            'create' => CreateCategory::route('/create'),
-            'view' => ViewCategory::route('/{record}'),
-            'edit' => EditCategory::route('/{record}/edit'),
+            'index' => ListCategoryWebVentas::route('/'),
+            'create' => CreateCategoryWebVenta::route('/create'),
+            'view' => ViewCategoryWebVenta::route('/{record}'),
+            'edit' => EditCategoryWebVenta::route('/{record}/edit'),
         ];
     }
 

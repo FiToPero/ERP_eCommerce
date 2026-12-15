@@ -3,7 +3,7 @@
 namespace App\Filament\Widgets;
 
 use Filament\Widgets\ChartWidget;
-use App\Models\Category;
+use App\Models\CategoryWebEcommerce;
 
 class ChartBarWidget extends ChartWidget
 {
@@ -14,7 +14,7 @@ class ChartBarWidget extends ChartWidget
 
     protected function getData(): array
     {
-        $results = Category::withCount('products')
+        $results = CategoryWebEcommerce::withCount('products')
             ->orderBy('products_count', 'desc')
             ->take(10)
             ->get();

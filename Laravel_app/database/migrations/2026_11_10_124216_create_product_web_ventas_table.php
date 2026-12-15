@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('product_web_ventas', function (Blueprint $table) {
             $table->id();
             $table->foreignId('product_id')->unique()->constrained('products')->cascadeOnDelete();
-
+            $table->foreignId('category_web_venta_id')->nullable()->constrained('category_web_ventas')->nullOnDelete();
+    
             // Estado de sincronización
             $table->boolean('is_active')->default(false)
                 ->comment('Indica si el producto está habilitado para enviarse a la web');

@@ -1,13 +1,13 @@
 <?php
 namespace App\Services;
 
-use App\Models\Category;
+use App\Models\CategoryWebVenta;
 
-class CategoryService
+class CategoryWebVentaService
 {
     public function getCategoryTree()
     {
-        $categories = Category::query()
+        $categories = CategoryWebVenta::query()
             ->orderBy('name')
             ->get();
 

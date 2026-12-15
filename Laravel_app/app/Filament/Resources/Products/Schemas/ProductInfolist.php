@@ -24,7 +24,7 @@ class ProductInfolist
                 TextEntry::make('name')->translateLabel()
                     ->label(__('Name')),
 
-                TextEntry::make('category.name')->translateLabel()
+                TextEntry::make('productWebEcommerce.category.name')->translateLabel()
                     ->label(__('Category')),
 
                 TextEntry::make('sku')->translateLabel()

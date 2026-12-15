@@ -1,20 +1,25 @@
 <?php
 
-namespace App\Filament\Resources\Categories\Schemas;
+namespace App\Filament\Resources\CategoryWebVentas\Schemas;
 
-use App\Models\Category;
+use App\Models\CategoryWebVenta;
+use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
 
-class CategoryInfolist
+class CategoryWebVentaInfolist
 {
     public static function configure(Schema $schema): Schema
     {
         return $schema
             ->components([
-                TextEntry::make('parent_id')->translateLabel()
+                TextEntry::make('parent_id')
                     ->numeric()
                     ->placeholder('-'),
+                IconEntry::make('is_active')
+                    ->boolean()
+                    ->placeholder('-')
+                    ->translateLabel(),
                 TextEntry::make('name')->translateLabel(),
                 TextEntry::make('slug')->translateLabel(),
                 TextEntry::make('description')->translateLabel()
@@ -22,7 +27,7 @@ class CategoryInfolist
                     ->columnSpanFull(),
                 TextEntry::make('deleted_at')->translateLabel()
                     ->dateTime()
-                    ->visible(fn (Category $record): bool => $record->trashed()),
+                    ->visible(fn (CategoryWebVenta $record): bool => $record->trashed()),
                 TextEntry::make('created_at')->translateLabel()
                     ->dateTime()
                     ->placeholder('-'),

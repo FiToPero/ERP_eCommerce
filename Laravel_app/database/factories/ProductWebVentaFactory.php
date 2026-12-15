@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\CategoryWebVenta;
 use App\Models\Product;
 use App\Models\ProductWebVenta;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -25,6 +26,7 @@ class ProductWebVentaFactory extends Factory
 
         return [
             'product_id'             => Product::factory(),
+            'category_web_venta_id'  => CategoryWebVenta::factory(),
             'is_active'              => false,
             'link'                   => $this->faker->optional()->url(),
             'sale_price'             => $this->faker->optional()->randomFloat(2, 1, 9999),

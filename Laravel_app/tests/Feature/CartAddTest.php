@@ -16,7 +16,7 @@ class CartAddTest extends TestCase
     {
         $customer = $this->createCustomer('customer@example.test');
         $other = $this->createCustomer('other@example.test');
-        $product = Product::factory()->create(['category_id' => null]);
+        $product = Product::factory()->create();
         $payload = [
             'customer_id' => $other->id,
             'product_id' => $product->id,
@@ -45,7 +45,7 @@ class CartAddTest extends TestCase
     public function test_adding_a_soft_deleted_item_creates_a_new_item_without_its_old_quantity(): void
     {
         $customer = $this->createCustomer('customer@example.test');
-        $product = Product::factory()->create(['category_id' => null]);
+        $product = Product::factory()->create();
         $item = CartItem::create([
             'customer_id' => $customer->id, 'product_id' => $product->id, 'quantity' => 5,
             'unit_price' => 10, 'discount' => 0,
@@ -70,7 +70,7 @@ class CartAddTest extends TestCase
         $this->postJson('/api/products/addCart', [])->assertUnauthorized();
 
         $customer = $this->createCustomer('customer@example.test');
-        $product = Product::factory()->create(['category_id' => null]);
+        $product = Product::factory()->create();
         $this->actingAs($customer, 'api')->postJson('/api/products/addCart', [
             'product_id' => $product->id, 'quantity' => 0, 'unit_price' => 10, 'discount' => 11,
         ])->assertUnprocessable()->assertJsonValidationErrors(['quantity', 'discount']);
@@ -80,7 +80,7 @@ class CartAddTest extends TestCase
     public function test_different_options_replace_the_existing_options_and_increment_quantity(): void
     {
         $customer = $this->createCustomer('customer@example.test');
-        $product = Product::factory()->create(['category_id' => null]);
+        $product = Product::factory()->create();
         $payload = [
             'product_id' => $product->id, 'quantity' => 1, 'unit_price' => 10,
             'discount' => 0, 'options' => ['color' => 'azul'],

@@ -2,8 +2,9 @@
 
 namespace App\Services;
 
-use App\Models\Category;
+use App\Models\CategoryWebEcommerce;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use RuntimeException;
 
 class CategoryHierarchy
@@ -11,15 +12,16 @@ class CategoryHierarchy
     /**
      * @return array<int, string>
      */
-    public function parentOptions(?Category $record = null): array
+    public function parentOptions(?Model $record = null, string $modelClass = CategoryWebEcommerce::class): array
     {
-        $categories = Category::query()->get(['id', 'parent_id', 'name'])->keyBy('id');
+        $modelClass = $record ? $record::class : $modelClass;
+        $categories = $modelClass::query()->get(['id', 'parent_id', 'name'])->keyBy('id');
         $options = [];
 
         foreach ($categories as $category) {
             $path = $this->path($category, $categories);
 
-            if ($record && $path->contains(fn (Category $ancestor): bool => $ancestor->is($record))) {
+            if ($record && $path->contains(fn (Model $ancestor): bool => $ancestor->is($record))) {
                 continue;
             }
 
@@ -34,9 +36,9 @@ class CategoryHierarchy
     /**
      * @return array<int, string>
      */
-    public function treeOptions(): array
+    public function treeOptions(string $modelClass = CategoryWebEcommerce::class): array
     {
-        $categories = Category::query()->get(['id', 'parent_id', 'name'])->keyBy('id');
+        $categories = $modelClass::query()->get(['id', 'parent_id', 'name'])->keyBy('id');
         $paths = [];
 
         foreach ($categories as $category) {
@@ -67,8 +69,11 @@ class CategoryHierarchy
         return $options;
     }
 
-    public function parentError(mixed $parentId, ?Category $record = null): ?string
-    {
+    public function parentError(
+        mixed $parentId,
+        ?Model $record = null,
+        string $modelClass = CategoryWebEcommerce::class,
+    ): ?string {
         if ($parentId === null) {
             return null;
         }
@@ -77,14 +82,15 @@ class CategoryHierarchy
             return __('Select an existing active parent category.');
         }
 
-        $categories = Category::query()->get(['id', 'parent_id', 'name'])->keyBy('id');
+        $modelClass = $record ? $record::class : $modelClass;
+        $categories = $modelClass::query()->get(['id', 'parent_id', 'name'])->keyBy('id');
         $parent = $categories->get($parentId);
 
         if (! $parent) {
             return __('Select an existing active parent category.');
         }
 
-        if ($record && $this->path($parent, $categories)->contains(fn (Category $ancestor): bool => $ancestor->is($record))) {
+        if ($record && $this->path($parent, $categories)->contains(fn (Model $ancestor): bool => $ancestor->is($record))) {
             return __('A category cannot be its own parent or a descendant of itself.');
         }
 
@@ -92,10 +98,10 @@ class CategoryHierarchy
     }
 
     /**
-     * @param  Collection<int, Category>  $categories
-     * @return Collection<int, Category>
+     * @param  Collection<int, Model>  $categories
+     * @return Collection<int, Model>
      */
-    private function path(Category $category, Collection $categories): Collection
+    private function path(Model $category, Collection $categories): Collection
     {
         $path = new Collection;
         $visited = [];

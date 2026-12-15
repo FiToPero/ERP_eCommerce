@@ -1,17 +1,17 @@
 <?php
 
-namespace App\Filament\Resources\Categories\Pages;
+namespace App\Filament\Resources\CategoryWebEcommerces\Pages;
 
-use App\Filament\Resources\Categories\CategoryResource;
+use App\Filament\Resources\CategoryWebEcommerces\CategoryWebEcommerceResource;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 
-class EditCategory extends EditRecord
+class EditCategoryWebEcommerce extends EditRecord
 {
-    protected static string $resource = CategoryResource::class;
+    protected static string $resource = CategoryWebEcommerceResource::class;
 
     protected function getHeaderActions(): array
     {

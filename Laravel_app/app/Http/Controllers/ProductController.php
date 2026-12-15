@@ -15,7 +15,7 @@ class ProductController extends Controller
     ]);
 
         $products = Product::with([
-            'category',
+            $datos['sitio'].'.category',
             'images',
             'videos',
             'productDetail',

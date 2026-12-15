@@ -3,22 +3,23 @@
 namespace App\Models;
 
 use App\Services\CategoryHierarchy;
-use Database\Factories\CategoryFactory;
+use Database\Factories\CategoryWebVentaFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
-class Category extends Model
+class CategoryWebVenta extends Model
 {
-    /** @use HasFactory<CategoryFactory> */
+    /** @use HasFactory<CategoryWebVentaFactory> */
     use HasFactory, SoftDeletes {
         SoftDeletes::restore as private restoreCategory;
     }
 
     protected $fillable = [
         'parent_id',
+        'is_active',
         'name',
         'slug',
         'description',
@@ -26,7 +27,7 @@ class Category extends Model
 
     protected static function booted(): void
     {
-        static::saving(function (Category $category): void {
+        static::saving(function (CategoryWebVenta $category): void {
             if (! $category->isDirty('parent_id')) {
                 return;
             }
@@ -38,7 +39,7 @@ class Category extends Model
             }
         });
 
-        static::deleted(function (Category $category): void {
+        static::deleted(function (CategoryWebVenta $category): void {
             if ($category->isForceDeleting()) {
                 return;
             }
@@ -51,11 +52,11 @@ class Category extends Model
             }
         });
 
-        static::restoring(function (Category $category): void {
+        static::restoring(function (CategoryWebVenta $category): void {
             $category->deleted_by_category_id = null;
         });
 
-        static::restored(function (Category $category): void {
+        static::restored(function (CategoryWebVenta $category): void {
             $children = $category->children()->onlyTrashed()
                 ->where('deleted_by_category_id', $category->getKey())
                 ->get();
@@ -83,7 +84,7 @@ class Category extends Model
      */
     public function parent()
     {
-        return $this->belongsTo(Category::class, 'parent_id');
+        return $this->belongsTo(CategoryWebVenta::class, 'parent_id');
     }
 
     /**
@@ -91,7 +92,7 @@ class Category extends Model
      */
     public function children()
     {
-        return $this->hasMany(Category::class, 'parent_id');
+        return $this->hasMany(CategoryWebVenta::class, 'parent_id');
     }
 
     /**
@@ -99,7 +100,7 @@ class Category extends Model
      */
     public function products()
     {
-        return $this->hasMany(Product::class);
+        return $this->hasMany(ProductWebVenta::class, 'category_web_venta_id');
     }
 
     /**

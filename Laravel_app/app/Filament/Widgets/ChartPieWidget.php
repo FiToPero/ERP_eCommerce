@@ -3,7 +3,7 @@
 namespace App\Filament\Widgets;
 
 use Filament\Widgets\ChartWidget;
-use App\Models\Category;
+use App\Models\CategoryWebEcommerce;
 
 class ChartPieWidget extends ChartWidget
 {
@@ -15,7 +15,7 @@ class ChartPieWidget extends ChartWidget
 
     protected function getData(): array
     {
-        $categories = Category::withCount('products')->take(10)->get();
+        $categories = CategoryWebEcommerce::withCount('products')->take(10)->get();
 
 
         return [

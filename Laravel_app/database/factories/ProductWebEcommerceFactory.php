@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\CategoryWebEcommerce;
 use App\Models\Product;
 use App\Models\ProductWebEcommerce;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -24,14 +25,15 @@ class ProductWebEcommerceFactory extends Factory
             : null;
 
         return [
-            'product_id'             => Product::factory(),
-            'is_active'              => false,
-            'link'                   => $this->faker->optional()->url(),
-            'sale_price'             => $this->faker->optional()->randomFloat(2, 1, 9999),
-            'offer_price'             => $this->faker->optional()->randomFloat(2, 1, 9999),
-            'sale_price_start'       => $saleStart,
-            'sale_price_end'         => $saleEnd,
-            'item_group_id'          => $this->faker->optional()->bothify('GRP-####'),
+            'product_id'                => Product::factory(),
+            'category_web_ecommerce_id' => CategoryWebEcommerce::factory(),
+            'is_active'                  => false,
+            'link'                       => $this->faker->optional()->url(),
+            'sale_price'                 => $this->faker->optional()->randomFloat(2, 1, 9999),
+            'offer_price'                => $this->faker->optional()->randomFloat(2, 1, 9999),
+            'sale_price_start'           => $saleStart,
+            'sale_price_end'             => $saleEnd,
+            'item_group_id'              => $this->faker->optional()->bothify('GRP-####'),
         ];
     }
 

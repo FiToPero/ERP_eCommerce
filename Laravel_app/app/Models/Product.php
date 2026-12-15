@@ -16,7 +16,6 @@ class Product extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'category_id',
         'name',
         'image_directory',
         'sku',
@@ -107,14 +106,6 @@ class Product extends Model
     public function videos(): HasMany
     {
         return $this->hasMany(ProductVideo::class)->orderBy('position')->orderBy('id');
-    }
-
-    /**
-     * Get the category that owns the product.
-     */
-    public function category()
-    {
-        return $this->belongsTo(Category::class);
     }
 
     /**

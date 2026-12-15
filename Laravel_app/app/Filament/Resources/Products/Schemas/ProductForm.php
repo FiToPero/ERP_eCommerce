@@ -4,7 +4,8 @@ namespace App\Filament\Resources\Products\Schemas;
 
 use App\Filament\Forms\Components\ProductImageUpload;
 use App\Filament\Forms\Components\ProductVideoUpload;
-use App\Models\Category;
+use App\Models\CategoryWebEcommerce;
+use App\Models\CategoryWebVenta;
 use App\Models\ProductImage;
 use App\Models\ProductVideo;
 use App\Services\CategoryHierarchy;
@@ -30,14 +31,6 @@ class ProductForm
         return $schema
             ->columns(2)
             ->components([
-                Select::make('category_id')->translateLabel()
-                    ->label(__('Category'))
-                    ->options(fn (): array => app(CategoryHierarchy::class)->treeOptions())
-                    ->optionsLimit(fn (): int => max(1, Category::query()->count()))
-                    ->searchable()
-                    ->exists(Category::class, 'id', modifyRuleUsing: fn (Exists $rule): Exists => $rule->whereNull('deleted_at'))
-                    ->required(),
-
                 TextInput::make('name')->translateLabel()
                     ->label(__('Name'))
                     ->required()
@@ -322,6 +315,14 @@ class ProductForm
                             ->default(false)
                             ->columnSpanFull(),
 
+                        Select::make('category_web_ecommerce_id')->translateLabel()
+                            ->label(__('Category'))
+                            ->options(fn (): array => app(CategoryHierarchy::class)->treeOptions(CategoryWebEcommerce::class))
+                            ->optionsLimit(fn (): int => max(1, CategoryWebEcommerce::query()->count()))
+                            ->searchable()
+                            ->exists(CategoryWebEcommerce::class, 'id', modifyRuleUsing: fn (Exists $rule): Exists => $rule->whereNull('deleted_at'))
+                            ->required(),
+
                         TextInput::make('link')->translateLabel()
                             ->label(__('Product link'))
                             ->url()
@@ -372,6 +373,14 @@ class ProductForm
                             ->label(__('Enabled for ecommerce website').': VENTAS')
                             ->default(false)
                             ->columnSpanFull(),
+
+                        Select::make('category_web_venta_id')->translateLabel()
+                            ->label(__('Category'))
+                            ->options(fn (): array => app(CategoryHierarchy::class)->treeOptions(CategoryWebVenta::class))
+                            ->optionsLimit(fn (): int => max(1, CategoryWebVenta::query()->count()))
+                            ->searchable()
+                            ->exists(CategoryWebVenta::class, 'id', modifyRuleUsing: fn (Exists $rule): Exists => $rule->whereNull('deleted_at'))
+                            ->required(),
 
                         TextInput::make('link')->translateLabel()
                             ->label(__('Product link'))
