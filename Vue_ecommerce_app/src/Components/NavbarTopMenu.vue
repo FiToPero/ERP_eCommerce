@@ -250,7 +250,7 @@ const actionItems = computed(() => {
             :key="actionItem.ariaLabel"
             :aria-label="actionItem.ariaLabel"
             type="button"
-            class="relative inline-flex items-center justify-center gap-2 rounded-md bg-transparent p-2 text-white transition-colors hover:bg-green-800 hover:text-white active:bg-green-900 active:text-white dark:hover:bg-green-700"
+            class="relative inline-flex items-center justify-center gap-2 rounded-md bg-transparent p-2 text-white transition-colors hover:bg-green-800 hover:text-white active:bg-green-900 active:text-white dark:hover:bg-green-700 cursor-pointer"
             @click="actionItem.onClick()"
           >
             <svg

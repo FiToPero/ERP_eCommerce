@@ -10,12 +10,21 @@ const API_URL = import.meta.env.VITE_API_URL
 
 function loadCartState(isLoggedIn) {
     const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved) return JSON.parse(saved)
-
     const legacy = localStorage.getItem(LEGACY_STORAGE_KEY)
-    const state = { guest: !isLoggedIn && legacy ? JSON.parse(legacy) : [], pending: {} }
+    const state = saved
+        ? JSON.parse(saved)
+        : { guest: !isLoggedIn && legacy ? JSON.parse(legacy) : [], pending: {} }
+
+    state.guest = (state.guest ?? []).map(item => ({
+        ...item,
+        selected: Boolean(item.selected ?? true),
+    }))
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-    if (!isLoggedIn) localStorage.removeItem(LEGACY_STORAGE_KEY)
+
+    if (!saved && !isLoggedIn) {
+        localStorage.removeItem(LEGACY_STORAGE_KEY)
+    }
+
     return state
 }
 
@@ -35,6 +44,7 @@ export const useCartStore = defineStore('cart', () => {
     // Estado
     const cartState = loadCartState(isLoggedIn.value)
     const items = ref(isLoggedIn.value ? [] : cartState.guest)
+    const checkoutItems = ref([])
     const isDrawerOpen = ref(false)
     const isSyncing = ref(false)
     const syncError = ref('')
@@ -100,6 +110,7 @@ export const useCartStore = defineStore('cart', () => {
                             discount: item.discount,
                             options: item.options ?? null,
                             mode: 'replace',
+                            selected: item.selected ?? true,
                         }),
                     })
                     updated = true
@@ -122,6 +133,7 @@ export const useCartStore = defineStore('cart', () => {
                     unit_price: item.unit_price,
                     discount: item.discount,
                     options: item.options,
+                    selected: item.selected ?? true,
                 }
             })
             delete cartState.pending[customerId]
@@ -140,6 +152,7 @@ export const useCartStore = defineStore('cart', () => {
     watch(isLoggedIn, loggedIn => {
         activeCustomerId = null
         syncError.value = ''
+        checkoutItems.value = []
         items.value = loggedIn ? [] : cartState.guest
     }, { flush: 'sync' })
 
@@ -165,6 +178,47 @@ export const useCartStore = defineStore('cart', () => {
     // Identificador único por producto y variante
     function getItemKey(productId, variantId = null) {
         return `${productId}-${variantId ?? 'default'}`
+    }
+
+    const selectedItems = computed(() => items.value.filter(item => item.selected))
+    const selectedSubtotal = computed(() => selectedItems.value.reduce(
+        (total, item) => total + item.unit_price * item.quantity,
+        0,
+    ))
+
+    function isItemSelected(productId, variantId = null) {
+        const item = items.value.find(item =>
+            getItemKey(item.product_id, item.variant_id) === getItemKey(productId, variantId)
+        )
+
+        return Boolean(item?.selected)
+    }
+
+    async function setItemSelected(productId, variantId, isSelected) {
+        const item = items.value.find(item =>
+            getItemKey(item.product_id, item.variant_id) === getItemKey(productId, variantId)
+        )
+
+        if (item) {
+            item.selected = isSelected
+        }
+
+        if (isLoggedIn.value && item) {
+            await fetch(
+                `${API_URL}/products/setItemSelected`,{
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Authorization': `Bearer ${token.value}`
+                    },
+                    body: JSON.stringify({
+                        product_id: productId,
+                        selected: isSelected,
+                    })
+                }
+            )
+        }
     }
 
     // Agregar producto
@@ -194,7 +248,8 @@ export const useCartStore = defineStore('cart', () => {
                 unit_price: product.product_web_ecommerce.sale_price ,
                 discount: 0,
                 quantity,
-                options: product.options ?? null
+                options: product.options ?? null,
+                selected: Boolean(product.selected ?? true),
             })
         }
         openDrawer()
@@ -214,7 +269,8 @@ export const useCartStore = defineStore('cart', () => {
                         unit_price: product.product_web_ecommerce.sale_price,
                         discount: 0,
                         quantity,
-                        options: product.options ?? null
+                        options: product.options ?? null,
+                        selected: Boolean(product.selected ?? true),
                     })
                 }
             )
@@ -301,6 +357,7 @@ export const useCartStore = defineStore('cart', () => {
     async function clearCart() {
         ensureCartReady()
         items.value = []
+        checkoutItems.value = []
         
         ///// Delete cartItem on server if logged in
         if (isLoggedIn.value) {
@@ -330,6 +387,10 @@ export const useCartStore = defineStore('cart', () => {
         isDrawerOpen.value = false
     }
 
+    function setCheckoutItems(selectedItems) {
+        checkoutItems.value = selectedItems.map(item => ({ ...item }))
+    }
+
     // Persistencia local
     watch(
         items,
@@ -344,6 +405,9 @@ export const useCartStore = defineStore('cart', () => {
 
     return {
         items,
+        selectedItems,
+        selectedSubtotal,
+        checkoutItems,
         isDrawerOpen,
         isSyncing,
         syncError,
@@ -354,6 +418,9 @@ export const useCartStore = defineStore('cart', () => {
         updateQuantity,
         removeItem,
         clearCart,
+        setCheckoutItems,
+        isItemSelected,
+        setItemSelected,
         openDrawer,
         closeDrawer,
         syncCartAfterLogin,

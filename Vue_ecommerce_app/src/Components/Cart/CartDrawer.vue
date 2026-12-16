@@ -1,11 +1,23 @@
 
 <script setup>
+import { useRouter } from 'vue-router'
 import { useCartStore } from '@/Stores/cartStore.js'
 import CartItem from './CartItem.vue'
 import CartEmpty from './CartEmpty.vue'
 import CartSummary from './CartSummary.vue'
 
 const cart = useCartStore()
+const router = useRouter()
+
+function continuePurchase() {
+    if (cart.selectedItems.length === 0) {
+        return
+    }
+
+    cart.setCheckoutItems(cart.selectedItems)
+    cart.closeDrawer()
+    router.push({ name: 'Order' })
+}
 </script>
 
 <template>
@@ -59,6 +71,9 @@ const cart = useCartStore()
                                 v-for="item in cart.items"
                                 :key="`${item.product_id}-${item.variant_id ?? 'default'}`"
                                 :item="item"
+                                selectable
+                                :selected="cart.isItemSelected(item.product_id, item.variant_id)"
+                                @selection-change="cart.setItemSelected(item.product_id, item.variant_id, $event)"
                                 @update-quantity="cart.updateQuantity(item.product_id, item.variant_id, $event)"
                                 @remove="cart.removeItem(item.product_id, item.variant_id)"
                             />
@@ -71,7 +86,11 @@ const cart = useCartStore()
                             class="border-t dark:border-gray-700 p-5"
                         >
 
-                            <CartSummary :subtotal="cart.subtotal" />
+                            <CartSummary
+                                :subtotal="cart.selectedSubtotal"
+                                :items-to-checkout="cart.selectedItems"
+                                @continue-purchase="continuePurchase"
+                            />
 
                             <RouterLink
                                 to="/cart"

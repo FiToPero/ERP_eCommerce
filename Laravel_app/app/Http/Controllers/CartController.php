@@ -28,6 +28,7 @@ class CartController extends Controller
             'discount' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'lte:unit_price'],
             'options' => ['nullable', 'array'],
             'mode' => ['sometimes', Rule::in(['add', 'replace'])],
+            'selected' => ['sometimes', 'boolean'],
         ]);
 
         $item = DB::transaction(function () use ($request, $data) {
@@ -53,6 +54,7 @@ class CartController extends Controller
                 'unit_price' => $data['unit_price'],
                 'discount' => $data['discount'],
                 'options' => $data['options'] ?? null,
+                'selected' => $data['selected'],
             ]);
             $item->save();
 
@@ -61,6 +63,28 @@ class CartController extends Controller
         
         return response()->json(['item' => $item], 201);
     }
+
+    public function setItemSelected(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'product_id' => ['required', 'integer', Rule::exists('products', 'id')->whereNull('deleted_at')],
+            'selected' => ['required', 'boolean'],
+        ]);
+
+        $customerId = $request->user()->id;
+
+        $item = CartItem::query()->where('customer_id', $customerId)->where('product_id', $data['product_id'])->lockForUpdate()->first();
+
+        if (! $item || $item->trashed()) {
+            return response()->json(['error' => 'Item not found'], 404);
+        }
+
+        $item->selected = $data['selected'];
+        $item->save();
+
+        return response()->json(['item' => $item], 200);
+    }
+
     public function updateQuantity(Request $request): JsonResponse
     {
         $data = $request->validate([

@@ -21,6 +21,7 @@ class CartItem extends Model
         'unit_price',
         'discount',
         'options',
+        'selected',
     ];
 
     protected $casts = [
@@ -28,6 +29,7 @@ class CartItem extends Model
         'unit_price' => 'decimal:2',
         'discount' => 'decimal:2',
         'options' => 'array',
+        'selected' => 'boolean',
     ];
 
     public function customer()

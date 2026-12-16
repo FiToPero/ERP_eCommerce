@@ -21,6 +21,7 @@ return new class extends Migration
             $table->decimal('unit_price', 14, 2);
             $table->decimal('discount', 14, 2)->default(0);
             $table->jsonb('options')->nullable();
+            $table->boolean('selected')->default(true);
             $table->timestamps();
             $table->softDeletes();
 

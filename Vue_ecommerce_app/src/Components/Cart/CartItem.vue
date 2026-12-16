@@ -7,11 +7,20 @@ defineProps({
         type: Object,
         required: true,
     },
+    selectable: {
+        type: Boolean,
+        default: false,
+    },
+    selected: {
+        type: Boolean,
+        default: false,
+    },
 })
 
 const emit = defineEmits([
     'update-quantity',
     'remove',
+    'selection-change',
 ])
 
 const formatPrice = (price) => {
@@ -26,12 +35,30 @@ const formatPrice = (price) => {
 <template>
     <div class="flex gap-4 py-4 border-b border-gray-200 dark:border-gray-700">
 
+        <label v-if="selectable" class="flex shrink-0 items-center">
+            <input
+                type="checkbox"
+                :checked="selected"
+                :aria-label="`Seleccionar ${item.name}`"
+                class="size-4 cursor-pointer accent-green-800 dark:accent-green-500"
+                @change="emit('selection-change', $event.target.checked)"
+            />
+        </label>
+
         <img
             v-if="item.image?.[0]?.url"
             :src="item.image?.[0]?.url"
             :alt="item.image?.[0]?.alt_text || item.name"
             class="w-20 h-20 object-cover rounded-lg bg-gray-100 dark:bg-gray-800"
         />
+        <div
+            v-else-if="item.emoji"
+            class="grid h-20 w-20 shrink-0 place-items-center rounded-lg"
+            :class="item.color === 'lavender' ? 'bg-violet-100 dark:bg-violet-950/50' : 'bg-orange-100 dark:bg-orange-950/50'"
+            aria-hidden="true"
+        >
+            <span class="text-3xl">{{ item.emoji }}</span>
+        </div>
 
         <div class="flex-1 min-w-0">
 
@@ -43,7 +70,7 @@ const formatPrice = (price) => {
                     </h3>
 
                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        SKU: {{ item.sku }}
+                        {{ item.detail || `SKU: ${item.sku}` }}
                     </p>
                 </div>
 

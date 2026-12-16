@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Services\CategoryWebEcommerceService;
 
-class categoryWebEcommerceController extends Controller
+class CategoryWebEcommerceController extends Controller
 {
     public function index(CategoryWebEcommerceService $categoryService)
     {
