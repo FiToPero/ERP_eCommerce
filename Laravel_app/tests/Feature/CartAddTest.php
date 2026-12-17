@@ -24,11 +24,13 @@ class CartAddTest extends TestCase
             'unit_price' => '10.50',
             'discount' => '1.25',
             'options' => ['color' => 'azul'],
+            'selected' => true,
         ];
 
         $token = $customer->createToken('test')->plainTextToken;
         $this->withToken($token)->postJson('/api/products/addCart', $payload)
-            ->assertCreated()->assertJsonPath('item.quantity', 2);
+            ->assertCreated()->assertJsonPath('item.quantity', 2)
+            ->assertJsonPath('item.selected', true);
         $this->withToken($token)->postJson('/api/products/addCart', $payload)
             ->assertCreated()->assertJsonPath('item.quantity', 4);
 
@@ -40,6 +42,7 @@ class CartAddTest extends TestCase
         $this->assertSame('10.50', $item->unit_price);
         $this->assertSame('1.25', $item->discount);
         $this->assertSame(['color' => 'azul'], $item->options);
+        $this->assertTrue($item->selected);
     }
 
     public function test_adding_a_soft_deleted_item_creates_a_new_item_without_its_old_quantity(): void
@@ -53,8 +56,8 @@ class CartAddTest extends TestCase
         $item->delete();
 
         $this->actingAs($customer, 'api')->postJson('/api/products/addCart', [
-            'product_id' => $product->id, 'quantity' => 1, 'unit_price' => 10, 'discount' => 0,
-        ])->assertCreated();
+            'product_id' => $product->id, 'quantity' => 1, 'unit_price' => 10, 'discount' => 0, 'selected' => false,
+        ])->assertCreated()->assertJsonPath('item.selected', false);
 
         $this->assertDatabaseCount('cart_items', 2);
         $this->assertSoftDeleted($item);
@@ -63,6 +66,7 @@ class CartAddTest extends TestCase
         $this->assertSame($customer->id, $newItem->customer_id);
         $this->assertSame($product->id, $newItem->product_id);
         $this->assertSame(1, $newItem->quantity);
+        $this->assertFalse($newItem->selected);
     }
 
     public function test_rejects_unauthenticated_and_invalid_requests(): void
@@ -72,8 +76,8 @@ class CartAddTest extends TestCase
         $customer = $this->createCustomer('customer@example.test');
         $product = Product::factory()->create();
         $this->actingAs($customer, 'api')->postJson('/api/products/addCart', [
-            'product_id' => $product->id, 'quantity' => 0, 'unit_price' => 10, 'discount' => 11,
-        ])->assertUnprocessable()->assertJsonValidationErrors(['quantity', 'discount']);
+            'product_id' => $product->id, 'quantity' => 0, 'unit_price' => 10, 'discount' => 11, 'selected' => 'invalid',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['quantity', 'discount', 'selected']);
         $this->assertDatabaseCount('cart_items', 0);
     }
 
@@ -83,7 +87,7 @@ class CartAddTest extends TestCase
         $product = Product::factory()->create();
         $payload = [
             'product_id' => $product->id, 'quantity' => 1, 'unit_price' => 10,
-            'discount' => 0, 'options' => ['color' => 'azul'],
+            'discount' => 0, 'options' => ['color' => 'azul'], 'selected' => true,
         ];
         $this->actingAs($customer, 'api')->postJson('/api/products/addCart', $payload)->assertCreated();
         $payload['options'] = ['color' => 'rojo'];
