@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Filament\Forms\Components\AddressRepeater;
 use App\Models\User;
 use App\Support\UserRoleAssignments;
 use Filament\Facades\Filament;
@@ -10,10 +11,10 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Forms\Components\Toggle;
 
 class UserForm
 {
@@ -64,26 +65,7 @@ class UserForm
                             ->label(__('Position'))
                             ->required()
                             ->maxLength(255),
-                        TextInput::make('address')->translateLabel()
-                            ->label(__('Address'))
-                            ->required()
-                            ->maxLength(255),
-                        TextInput::make('city')->translateLabel()
-                            ->label(__('City'))
-                            ->required()
-                            ->maxLength(255),
-                        TextInput::make('state')->translateLabel()
-                            ->label(__('State'))
-                            ->maxLength(255)
-                            ->required(),
-                        TextInput::make('country')->translateLabel()
-                            ->label(__('Country'))
-                            ->maxLength(255)
-                            ->required(),
-                        TextInput::make('postal_code')->translateLabel()
-                            ->label(__('Postal code'))
-                            ->maxLength(255)
-                            ->required(),
+                        AddressRepeater::make(),
                         DatePicker::make('birthdate')->translateLabel()
                             ->label(__('Birthdate')),
                         Select::make('marital_status')->translateLabel()
@@ -102,48 +84,48 @@ class UserForm
     public static function userFields(): array
     {
         return [
-                TextInput::make('user_name')->translateLabel()
-                    ->required(),
-                TextInput::make('email')->translateLabel()
-                    ->label(__('Email address'))
-                    ->email()
-                    ->unique(ignoreRecord: true)
-                    ->required(),
-                Select::make('role_id')->translateLabel()
-                    ->label(__('Role'))
-                    ->options(fn (?User $record): array => app(UserRoleAssignments::class)->options(Filament::auth()->user(), $record))
-                    ->searchable()
-                    ->preload()
-                    ->visible(fn (): bool => app(UserRoleAssignments::class)->allowedRoles(Filament::auth()->user()) !== [])
-                    ->required(),
-                Placeholder::make('current_role')->translateLabel()
-                    ->label(__('Role'))
-                    ->content(fn (?User $record): string => $record?->getRoleNames()->join(', ') ?: __('No role'))
-                    ->visible(fn (?User $record): bool => $record !== null && app(UserRoleAssignments::class)->allowedRoles(Filament::auth()->user()) === []),
-                TextInput::make('password')->translateLabel()
-                    ->password()
-                    ->revealable()
-                    ->visibleOn('create')
-                    ->required()
-                    ->dehydrated(fn (?string $state, string $operation): bool => filled($state) && $operation === 'create')
-                    ->same('passwordConfirmation')
-                    ->validationAttribute('password'),
-                TextInput::make('passwordConfirmation')->translateLabel()
-                    ->label(__('Confirm password'))
-                    ->password()
-                    ->revealable()
-                    ->visibleOn('create')
-                    ->required()
-                    ->dehydrated(false),
-                Grid::make(2)
-                    ->components([
-                        DateTimePicker::make('email_verified_at')->translateLabel()
-                            ->disabled()
-                            ->dehydrated(false),
-                        Toggle::make('is_active')->translateLabel()
-                            ->label(__('Active'))
-                            ->inline(false),
-                    ]),
+            TextInput::make('user_name')->translateLabel()
+                ->required(),
+            TextInput::make('email')->translateLabel()
+                ->label(__('Email address'))
+                ->email()
+                ->unique(ignoreRecord: true)
+                ->required(),
+            Select::make('role_id')->translateLabel()
+                ->label(__('Role'))
+                ->options(fn (?User $record): array => app(UserRoleAssignments::class)->options(Filament::auth()->user(), $record))
+                ->searchable()
+                ->preload()
+                ->visible(fn (): bool => app(UserRoleAssignments::class)->allowedRoles(Filament::auth()->user()) !== [])
+                ->required(),
+            Placeholder::make('current_role')->translateLabel()
+                ->label(__('Role'))
+                ->content(fn (?User $record): string => $record?->getRoleNames()->join(', ') ?: __('No role'))
+                ->visible(fn (?User $record): bool => $record !== null && app(UserRoleAssignments::class)->allowedRoles(Filament::auth()->user()) === []),
+            TextInput::make('password')->translateLabel()
+                ->password()
+                ->revealable()
+                ->visibleOn('create')
+                ->required()
+                ->dehydrated(fn (?string $state, string $operation): bool => filled($state) && $operation === 'create')
+                ->same('passwordConfirmation')
+                ->validationAttribute('password'),
+            TextInput::make('passwordConfirmation')->translateLabel()
+                ->label(__('Confirm password'))
+                ->password()
+                ->revealable()
+                ->visibleOn('create')
+                ->required()
+                ->dehydrated(false),
+            Grid::make(2)
+                ->components([
+                    DateTimePicker::make('email_verified_at')->translateLabel()
+                        ->disabled()
+                        ->dehydrated(false),
+                    Toggle::make('is_active')->translateLabel()
+                        ->label(__('Active'))
+                        ->inline(false),
+                ]),
         ];
     }
 }

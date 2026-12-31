@@ -4,26 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Order extends Model
+class SaleOrder extends Model
 {
     protected $fillable = [
         'customer_id',
-        'cart_id',
         'order_number',
+        'order_type',
+        'user_id',
         'status',
         'payment_status',
         'shipping_status',
-        'shipping_address',
-        'shipping_city',
-        'shipping_state',
-        'shipping_postcode',
-        'shipping_country',
         'currency',
-        'subtotal',
-        'discount',
-        'shipping_cost',
-        'tax_amount',
-        'total',
         'customer_notes',
         'internal_notes',
         'pending_at',
@@ -36,6 +27,7 @@ class Order extends Model
         'delivered_at',
         'refunded_at',
     ];
+
     protected $casts = [
         'pending_at' => 'datetime',
         'confirmed_at' => 'datetime',
@@ -53,13 +45,8 @@ class Order extends Model
         return $this->belongsTo(Customer::class);
     }
 
-    public function cart()
+    public function SaleOrderItems()
     {
-        return $this->belongsTo(Cart::class);
-    }
-
-    public function orderItems()
-    {
-        return $this->hasMany(OrderItem::class);
+        return $this->hasMany(SaleOrderItem::class);
     }
 }

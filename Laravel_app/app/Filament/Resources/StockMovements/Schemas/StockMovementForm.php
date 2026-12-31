@@ -17,14 +17,18 @@ class StockMovementForm
             ->components([
                 Select::make('product_id')->translateLabel()
                     ->label(__('Product'))
-                    ->relationship('product', 'name')
+                    ->relationship('productDetail', 'name')
                     ->searchable()
                     ->preload()
                     ->required(),
-                TextInput::make('storage_id')->translateLabel()
-                    ->required()
-                    ->numeric(),
-                Select::make('direction')->translateLabel()
+                Select::make('storage_id')->translateLabel()
+                    ->label(__('Storage'))
+                    ->relationship('storage', 'name')
+                    ->searchable()
+                    ->preload()
+                    ->required(),
+                Select::make('in_out')->translateLabel()
+                    ->label(__('In / Out'))
                     ->options(StockMovement::directionOptions())
                     ->required(),
                 Select::make('type')->translateLabel()
@@ -33,9 +37,6 @@ class StockMovementForm
                 TextInput::make('quantity')->translateLabel()
                     ->required()
                     ->numeric(),
-                TextInput::make('unit_cost')->translateLabel()
-                    ->numeric()
-                    ->prefix('$'),
                 TextInput::make('reference_type')->translateLabel(),
                 TextInput::make('reference_id')->translateLabel(),
                 DateTimePicker::make('moved_at')->translateLabel()

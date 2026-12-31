@@ -2,10 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Address;
+use App\Models\Customer;
+use App\Models\Profile;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Profile>
+ * @extends Factory<Profile>
  */
 class ProfileFactory extends Factory
 {
@@ -17,7 +20,7 @@ class ProfileFactory extends Factory
     public function definition(): array
     {
         return [
-            'customer_id' => \App\Models\Customer::factory(),
+            'customer_id' => Customer::factory(),
             'first_name' => $this->faker->firstName(),
             'last_name' => $this->faker->lastName(),
             'type_identity' => $this->faker->randomElement(['DNI', 'Passport', 'Other']),
@@ -36,5 +39,10 @@ class ProfileFactory extends Factory
             'created_at' => now(),
             'updated_at' => now(),
         ];
+    }
+
+    public function withAddresses(int $count = 1): static
+    {
+        return $this->has(Address::factory()->personal()->count($count), 'addresses');
     }
 }

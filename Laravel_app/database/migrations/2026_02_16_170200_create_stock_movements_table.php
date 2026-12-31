@@ -13,12 +13,11 @@ return new class extends Migration
             $table->foreignId('product_id')->constrained('products')->cascadeOnDelete();
             $table->foreignId('storage_id')->constrained('storages')->cascadeOnDelete();
 
-            $table->enum('direction', ['in', 'out']);
-            $table->enum('type', ['purchase', 'sale', 'adjust', 'transfer_in', 'transfer_out']);
+            $table->enum('in_out', ['in', 'out']);
+            $table->enum('type', ['purchase', 'sale', 'adjust', 'refund', 'transfer']);
             $table->decimal('quantity', 10);
-            $table->decimal('unit_cost', 12, 2)->nullable();
 
-            $table->string('reference_type')->nullable();
+            $table->string('reference_type')->nullable(); // tiene que ser un enum[order, sale, purchase, transfer]
             $table->string('reference_id')->nullable();
             $table->timestamp('moved_at')->useCurrent();
             $table->text('note')->nullable();

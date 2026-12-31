@@ -2,12 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Employee;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
@@ -24,7 +25,7 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'employee_id' => \App\Models\Employee::factory(),
+            'employee_id' => Employee::factory()->withAddresses(),
             'user_name' => fake()->name(),
             'type' => fake()->randomElement(['personal', 'business', 'employee']),
             'email' => fake()->unique()->safeEmail(),

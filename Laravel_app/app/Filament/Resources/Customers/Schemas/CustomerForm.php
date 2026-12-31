@@ -2,11 +2,11 @@
 
 namespace App\Filament\Resources\Customers\Schemas;
 
+use App\Filament\Forms\Components\AddressRepeater;
 use App\Models\Customer;
-use Closure;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -111,6 +111,7 @@ class CustomerForm
                         TextInput::make('facebook')->translateLabel()
                             ->label(__('Facebook'))
                             ->maxLength(255),
+                        AddressRepeater::make(),
                     ]),
             ]);
     }

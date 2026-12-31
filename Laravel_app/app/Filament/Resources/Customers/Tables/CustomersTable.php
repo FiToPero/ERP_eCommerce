@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Customers\Tables;
 
+use App\Models\Address;
+use App\Models\Customer;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -30,6 +32,15 @@ class CustomersTable
                     ->searchable(),
                 TextColumn::make('web')->translateLabel()
                     ->searchable(),
+                TextColumn::make('addresses_summary')->translateLabel()
+                    ->label(__('Addresses'))
+                    ->state(fn (Customer $record): array => $record->profile?->addresses
+                        ->map(fn (Address $address): string => $address->formatForDisplay())
+                        ->all() ?? [])
+                    ->listWithLineBreaks()
+                    ->limitList(2)
+                    ->expandableLimitedList()
+                    ->placeholder('-'),
                 TextColumn::make('email')->translateLabel()
                     ->label(__('Email address'))
                     ->searchable(),

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\FactoriesSeeders;
 
+use App\Models\Address;
 use App\Models\Customer;
 use App\Models\Profile;
 use Illuminate\Database\Seeder;
@@ -32,10 +33,15 @@ class CustomerSeeder extends Seeder
         ]);
 
         foreach ([$customer_01, $customer_02] as $customer) {
-            $customer->profile()->firstOrCreate(
-                [],
-                fn (): array => Profile::factory()->for($customer)->make()->getAttributes(),
-            );
+            $profile = $customer->profile()->first();
+
+            if ($profile === null) {
+                $profile = Profile::factory()->for($customer)->withAddresses()->create();
+            }
+
+            if (! $profile->addresses()->exists()) {
+                $profile->addresses()->save(Address::factory()->personal()->make());
+            }
         }
     }
 }

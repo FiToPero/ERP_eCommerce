@@ -11,27 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('order_items', function (Blueprint $table) {
+        Schema::create('sale_order_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('order_id')->constrained('orders')->cascadeOnDelete();
+
+            $table->foreignId('sale_order_id')->constrained('sale_orders')->cascadeOnDelete();
             // Puede quedar NULL si el producto se elimina
             $table->foreignId('product_id')->nullable()->constrained('products')->nullOnDelete();
-            $table->foreignId('cart_items_id')->nullable()->constrained('cart_items')->nullOnDelete();
-
-
-            // Fotografía del producto
-            $table->string('product_name', 255);
-            $table->string('sku', 100)->nullable();
-            $table->string('barcode', 100)->nullable();
-            // Cantidad
             $table->unsignedInteger('quantity');
             // Importes
             $table->decimal('unit_price', 14, 2);
             $table->decimal('discount', 14, 2)->default(0);
             $table->decimal('tax_rate', 7, 4)->default(0);
-            $table->decimal('tax_amount', 14, 2)->default(0);
-            $table->decimal('subtotal', 14, 2);
-            $table->decimal('total', 14, 2);
 
             $table->timestamps();
         });
@@ -42,6 +32,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('order_items');
+        Schema::dropIfExists('sale_order_items');
     }
 };

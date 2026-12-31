@@ -2,10 +2,11 @@
 
 namespace App\Filament\Resources\Employees\Schemas;
 
+use App\Filament\Forms\Components\AddressRepeater;
 use App\Filament\Resources\Users\Schemas\UserForm;
 use Filament\Forms\Components\DatePicker;
-use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class EmployeeForm
@@ -30,11 +31,7 @@ class EmployeeForm
                     ->tel()
                     ->required(),
                 TextInput::make('position')->translateLabel(),
-                TextInput::make('address')->translateLabel(),
-                TextInput::make('city')->translateLabel(),
-                TextInput::make('state')->translateLabel(),
-                TextInput::make('country')->translateLabel(),
-                TextInput::make('postal_code')->translateLabel(),
+                AddressRepeater::make(),
                 DatePicker::make('birthdate')->translateLabel(),
                 TextInput::make('marital_status')->translateLabel(),
                 Section::make(__('User employee'))

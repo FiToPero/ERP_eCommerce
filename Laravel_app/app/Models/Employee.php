@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
+use Database\Factories\EmployeeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\User;
 
 class Employee extends Model
 {
-    /** @use HasFactory<\Database\Factories\EmployeeFactory> */
+    /** @use HasFactory<EmployeeFactory> */
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
@@ -20,11 +21,6 @@ class Employee extends Model
         'CUIL',
         'phone',
         'position',
-        'address',
-        'city',
-        'state',
-        'country',
-        'postal_code',
         'birthdate',
         'marital_status',
     ];
@@ -32,5 +28,10 @@ class Employee extends Model
     public function user()
     {
         return $this->hasOne(User::class);
+    }
+
+    public function addresses(): MorphMany
+    {
+        return $this->morphMany(Address::class, 'addressable');
     }
 }

@@ -2,16 +2,18 @@
 
 namespace App\Filament\Resources\Employees\Tables;
 
-use Filament\Tables\Filters\TrashedFilter;
+use App\Models\Address;
+use App\Models\Employee;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ViewAction;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Table;
-use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Actions\ViewAction;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Table;
 
 class EmployeesTable
 {
@@ -41,20 +43,15 @@ class EmployeesTable
                     ->searchable(),
                 TextColumn::make('position')->translateLabel()
                     ->searchable(),
-                TextColumn::make('address')->translateLabel()
-                    ->searchable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('city')->translateLabel()
-                    ->searchable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('state')->translateLabel()
-                    ->searchable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('country')->translateLabel()
-                    ->searchable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('postal_code')->translateLabel()
-                    ->searchable()
+                TextColumn::make('addresses_summary')->translateLabel()
+                    ->label(__('Addresses'))
+                    ->state(fn (Employee $record): array => $record->addresses
+                        ->map(fn (Address $address): string => $address->formatForDisplay())
+                        ->all())
+                    ->listWithLineBreaks()
+                    ->limitList(2)
+                    ->expandableLimitedList()
+                    ->placeholder('-')
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('birthdate')->translateLabel()
                     ->date()

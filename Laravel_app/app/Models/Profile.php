@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use Database\Factories\ProfileFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Customer;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Profile extends Model
 {
-    /** @use HasFactory<\Database\Factories\ProfileFactory> */
+    /** @use HasFactory<ProfileFactory> */
     use HasFactory;
 
     /**
@@ -25,10 +26,6 @@ class Profile extends Model
         'company_name',
         'CUIT',
         'phone',
-        'address',
-        'city',
-        'state',
-        'zip_code',
         'birthdate',
         'bio',
         'website',
@@ -47,4 +44,8 @@ class Profile extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function addresses(): MorphMany
+    {
+        return $this->morphMany(Address::class, 'addressable');
+    }
 }

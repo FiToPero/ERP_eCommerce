@@ -61,22 +61,6 @@ class StockMovement extends Model
     }
 
     /**
-     * Backward-compatible alias for the related product.
-     */
-    public function productDetails()
-    {
-        return $this->productDetail();
-    }
-
-    /**
-     * Backward-compatible alias for the related product.
-     */
-    public function product()
-    {
-        return $this->productDetail();
-    }
-
-    /**
      * Storage of this movement.
      */
     public function storage()

@@ -2,8 +2,9 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
-use Filament\Infolists\Components\TextEntry;
+use App\Filament\Infolists\AddressRepeatableEntry;
 use Filament\Infolists\Components\IconEntry;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
@@ -25,7 +26,7 @@ class UserInfolist
                     ->placeholder('-'),
                 IconEntry::make('is_active')->translateLabel()
                     ->label(__('Active'))
-                    ->boolean(), 
+                    ->boolean(),
                 TextEntry::make('created_at')->translateLabel()
                     ->dateTime()
                     ->placeholder('-'),
@@ -57,16 +58,7 @@ class UserInfolist
                             ->placeholder('-'),
                         TextEntry::make('employee.position')->translateLabel()
                             ->placeholder('-'),
-                        TextEntry::make('employee.address')->translateLabel()
-                            ->placeholder('-'),
-                        TextEntry::make('employee.city')->translateLabel()
-                            ->placeholder('-'),
-                        TextEntry::make('employee.state')->translateLabel()
-                            ->placeholder('-'),
-                        TextEntry::make('employee.country')->translateLabel()
-                            ->placeholder('-'),
-                        TextEntry::make('employee.postal_code')->translateLabel()
-                            ->placeholder('-'),
+                        AddressRepeatableEntry::make('employee.addresses'),
                         TextEntry::make('employee.birthdate')->translateLabel()
                             ->date()
                             ->placeholder('-'),

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Employees\Schemas;
 
+use App\Filament\Infolists\AddressRepeatableEntry;
 use App\Models\Employee;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -23,16 +24,7 @@ class EmployeeInfolist
                 TextEntry::make('phone')->translateLabel(),
                 TextEntry::make('position')->translateLabel()
                     ->placeholder('-'),
-                TextEntry::make('address')->translateLabel()
-                    ->placeholder('-'),
-                TextEntry::make('city')->translateLabel()
-                    ->placeholder('-'),
-                TextEntry::make('state')->translateLabel()
-                    ->placeholder('-'),
-                TextEntry::make('country')->translateLabel()
-                    ->placeholder('-'),
-                TextEntry::make('postal_code')->translateLabel()
-                    ->placeholder('-'),
+                AddressRepeatableEntry::make('addresses'),
                 TextEntry::make('birthdate')->translateLabel()
                     ->date()
                     ->placeholder('-'),

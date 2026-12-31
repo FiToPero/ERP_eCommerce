@@ -4,39 +4,30 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
     public function up(): void
     {
-        Schema::create('orders', function (Blueprint $table) {
+        Schema::create('sale_orders', function (Blueprint $table) {
             $table->id();
+
             $table->foreignId('customer_id')->constrained('customers')->restrictOnDelete();
             $table->string('order_number', 50)->unique();
+            $table->enum('order_type', ['webEcommerce', 'webVentas', 'shop_name'])->default('webEcommerce');
+            $table->foreignId('user_id')->constrained('users')->nullable();
+
             // Estados independientes
             $table->enum('status', ['pending', 'confirmed', 'processing', 'ready_to_ship', 'shipped', 'cancelled', 'returned', 'delivered', 'refunded'])->default('pending');
+            $table->enum('payment_status', ['pending', 'paid', 'partially_paid', 'refunded', 'failed'])->default('pending');
+            $table->enum('shipping_status', ['pending', 'processing', 'shipped', 'partially_shipped', 'delivered', 'partially_delivered', 'returned', 'cancelled'])->default('pending');
 
-            $table->string('payment_status', 30)->default('unpaid');
-
-            $table->string('shipping_status', 30)->default('pending');
-
-            // Address Order
-            $table->string('shipping_address', 255)->nullable();
-            $table->string('shipping_city', 100)->nullable();
-            $table->string('shipping_state', 100)->nullable();
-            $table->string('shipping_postcode', 20)->nullable();
-            $table->string('shipping_country', 100)->nullable();
+            // address shipping ?
 
             // Moneda
             $table->char('currency', 3)->default('ARS');
-            // Importes
-            $table->decimal('subtotal', 14, 2)->default(0);
-            $table->decimal('discount', 14, 2)->default(0);
-            $table->decimal('shipping_cost', 14, 2)->default(0);
-            $table->decimal('tax_amount', 14, 2)->default(0);
-            $table->decimal('total', 14, 2)->default(0);
+
             // Notas
             $table->text('customer_notes')->nullable();
             $table->text('internal_notes')->nullable();
@@ -51,12 +42,14 @@ return new class extends Migration
             $table->timestamp('returned_at')->nullable();
             $table->timestamp('delivered_at')->nullable();
             $table->timestamp('refunded_at')->nullable();
-            $table->timestamps();
+
             // Indexes
             $table->index(['customer_id', 'status']);
             $table->index(['payment_status']);
             $table->index(['shipping_status']);
-            $table->index(['pending_at']);
+
+            $table->timestamps();
+            $table->softDeletes();
         });
     }
 
@@ -65,6 +58,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('orders');
+        Schema::dropIfExists('sale_orders');
     }
 };

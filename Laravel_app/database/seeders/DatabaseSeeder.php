@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
@@ -33,6 +32,7 @@ class DatabaseSeeder extends Seeder
         // Crear usuarios
         $this->call(FactoriesSeeders\UserSeeder::class);
         $this->call(FactoriesSeeders\CustomerSeeder::class);
+        $this->call(FactoriesSeeders\AddressSeeder::class);
 
         // Seedear categorías y productos
         $this->call([

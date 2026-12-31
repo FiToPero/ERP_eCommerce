@@ -16,17 +16,17 @@ class UserSeeder extends Seeder
     {
         DB::transaction(function (): void {
             $super_admin_employee = User::where('email', 'super_admin@example.com')->value('employee_id')
-                ?? Employee::factory()->create()->id;
+                ?? Employee::factory()->withAddresses()->create()->id;
             $admin_employee = User::where('email', 'admin@example.com')->value('employee_id')
-                ?? Employee::factory()->create()->id;
+                ?? Employee::factory()->withAddresses()->create()->id;
             $manager_employee = User::where('email', 'manager@example.com')->value('employee_id')
-                ?? Employee::factory()->create()->id;
+                ?? Employee::factory()->withAddresses()->create()->id;
             $sales_employee = User::where('email', 'sales@example.com')->value('employee_id')
-                ?? Employee::factory()->create()->id;
+                ?? Employee::factory()->withAddresses()->create()->id;
             $warehouse_employee = User::where('email', 'warehouse@example.com')->value('employee_id')
-                ?? Employee::factory()->create()->id;
+                ?? Employee::factory()->withAddresses()->create()->id;
             $customer_employee = User::where('email', 'customer@example.com')->value('employee_id')
-                ?? Employee::factory()->create()->id;
+                ?? Employee::factory()->withAddresses()->create()->id;
 
             User::unguarded(function () use ($super_admin_employee, $admin_employee, $manager_employee, $sales_employee, $warehouse_employee, $customer_employee): void {
                 $super_admin = User::firstOrCreate(['email' => 'super_admin@example.com'], [

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Customers\Schemas;
 
+use App\Filament\Infolists\AddressRepeatableEntry;
 use App\Models\Customer;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -48,6 +49,7 @@ class CustomerInfolist
                         TextEntry::make('profile.linkedin')->translateLabel()->label(__('LinkedIn'))->placeholder('-'),
                         TextEntry::make('profile.github')->translateLabel()->label(__('GitHub'))->placeholder('-'),
                         TextEntry::make('profile.facebook')->translateLabel()->label(__('Facebook'))->placeholder('-'),
+                        AddressRepeatableEntry::make('profile.addresses'),
                     ])
                     ->visible(fn (Customer $record): bool => $record->profile !== null),
                 TextEntry::make('profile_missing')->translateLabel()

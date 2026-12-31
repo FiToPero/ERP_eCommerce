@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Address;
 use App\Models\Employee;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -25,13 +26,13 @@ class EmployeeFactory extends Factory
             'CUIL' => $this->faker->unique()->numerify('##-########-#'),
             'phone' => $this->faker->phoneNumber(),
             'position' => $this->faker->jobTitle(),
-            'address' => $this->faker->address(),
-            'city' => $this->faker->city(),
-            'state' => $this->faker->state(),
-            'country' => $this->faker->country(),
-            'postal_code' => $this->faker->postcode(),
             'birthdate' => $this->faker->date(),
             'marital_status' => $this->faker->randomElement(['Single', 'Married', 'Divorced', 'Widowed']),
         ];
+    }
+
+    public function withAddresses(int $count = 1): static
+    {
+        return $this->has(Address::factory()->personal()->count($count), 'addresses');
     }
 }

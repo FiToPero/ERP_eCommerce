@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Models\Address;
+use App\Models\User;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
@@ -25,6 +27,15 @@ class UsersTable
                 TextColumn::make('email')->translateLabel()
                     ->label(__('Email address'))
                     ->searchable(),
+                TextColumn::make('addresses_summary')->translateLabel()
+                    ->label(__('Addresses'))
+                    ->state(fn (User $record): array => $record->employee?->addresses
+                        ->map(fn (Address $address): string => $address->formatForDisplay())
+                        ->all() ?? [])
+                    ->listWithLineBreaks()
+                    ->limitList(2)
+                    ->expandableLimitedList()
+                    ->placeholder('-'),
                 IconColumn::make('is_active')->translateLabel()
                     ->label(__('Active'))
                     ->boolean(),
